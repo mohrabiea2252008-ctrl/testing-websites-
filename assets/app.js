@@ -1,0 +1,571 @@
+(() => {
+  'use strict';
+  const D = window.SA3AR;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const day = iso => new Date(iso + 'T00:00:00');
+  const fmt = iso => iso ? day(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—';
+  const commitUrl = h => `${D.repo}/commit/${D.hashes[h] || h}`;
+  const hashLink = h => `<a class="hash" href="${commitUrl(h)}" target="_blank" rel="noopener">${h}</a>`;
+  const linkHashes = s => esc(s).replace(/\b([0-9a-f]{7})\b/g, m => D.hashes[m] ? hashLink(m) : m);
+  const svgEl = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+  const A = Object.fromEntries(D.acts.map(a => [a.id, a]));
+  const M = Object.fromEntries(D.members.map(m => [m.key, m]));
+
+  /* ============ theme ============ */
+  const setTheme = t => {
+    document.documentElement.dataset.theme = t;
+    $('meta[name="theme-color"]').content = t === 'dark' ? '#010102' : '#f6f9fc';
+    try { localStorage.setItem('sa3ar-theme', t); } catch (e) {}
+  };
+  $('#theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+  /* ============ tooltip ============ */
+  const tip = $('#tip');
+  const showTip = (e, html) => {
+    tip.innerHTML = html; tip.classList.add('on');
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + w > innerWidth - 10) x = e.clientX - w - 14;
+    if (y + h > innerHeight - 10) y = e.clientY - h - 14;
+    tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+  };
+  const hideTip = () => tip.classList.remove('on');
+  const bindTip = (n, html) => { n.addEventListener('mousemove', e => showTip(e, typeof html === 'function' ? html() : html)); n.addEventListener('mouseleave', hideTip); };
+
+  /* ============ drawer ============ */
+  const drawer = $('#drawer'), scrim = $('#scrim');
+  let lastFocus = null;
+  const openDrawer = ({ kicker, title, html, wide = false, flush = false }) => {
+    hideTip();
+    lastFocus = document.activeElement;
+    $('#d-kicker').textContent = kicker; $('#d-title').textContent = title;
+    const body = $('#d-body'); body.innerHTML = html; body.classList.toggle('flush', flush); body.scrollTop = 0;
+    drawer.classList.toggle('wide', wide);
+    drawer.classList.add('on'); scrim.classList.add('on'); drawer.setAttribute('aria-hidden', 'false');
+    setTimeout(() => $('#d-close').focus(), 50);
+  };
+  const closeDrawer = () => {
+    drawer.classList.remove('on'); scrim.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true');
+    setTimeout(() => { if (!drawer.classList.contains('on')) $('#d-body').innerHTML = ''; }, 600);
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
+  };
+  $('#d-close').addEventListener('click', closeDrawer);
+  scrim.addEventListener('click', closeDrawer);
+
+  /* ============ router / tabs ============ */
+  const VIEWS = ['overview', 'schedule', 'critical', 'team', 'risks', 'vault'];
+  const tabs = $$('.tab'), ind = $('.tab-ind');
+  const placeInd = () => {
+    const t = tabs.find(x => x.getAttribute('aria-selected') === 'true'); if (!t) return;
+    ind.style.width = t.offsetWidth + 'px'; ind.style.transform = `translateX(${t.offsetLeft}px)`;
+  };
+  const rendered = {};
+  let current = null;
+  const show = (v, push = true) => {
+    if (!VIEWS.includes(v)) v = 'overview';
+    if (v === current) return;
+    current = v;
+    tabs.forEach(t => { const on = t.dataset.view === v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+    $$('.view').forEach(s => s.classList.toggle('on', s.dataset.view === v));
+    placeInd();
+    const t = tabs.find(x => x.dataset.view === v); t && t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    if (!rendered[v]) { rendered[v] = true; (RENDER[v] || (() => {}))(); }
+    if (v === 'overview') runCounters();
+    if (push) history.replaceState(null, '', '#' + v);
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t.dataset.view));
+    t.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length]; n.focus(); show(n.dataset.view);
+    });
+  });
+  document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); show(g.dataset.go); } });
+  addEventListener('hashchange', () => show(location.hash.slice(1), false));
+  addEventListener('resize', placeInd);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && drawer.classList.contains('on')) return closeDrawer();
+    if (e.target.matches('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^[1-6]$/.test(e.key)) show(VIEWS[+e.key - 1]);
+    if (e.key === 't' || e.key === 'T') $('#theme').click();
+  });
+
+  /* ============ counters ============ */
+  function runCounters() {
+    $$('[data-count]').forEach(n => {
+      const to = +n.dataset.count, pre = n.dataset.prefix || '', suf = n.dataset.suffix || '';
+      if (reduce) { n.textContent = pre + to + suf; return; }
+      const t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / 1300), e = 1 - Math.pow(1 - k, 4); n.textContent = pre + Math.round(to * e) + suf; if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ============ interactive price card ============ */
+  // Rates as given by the team for this demo; installments use the app engine's 5% (core.dart payFee).
+  const PAY = [
+    { k: 'card', n: 'Card', r: 4.6 }, { k: 'fawry', n: 'Fawry', r: 2 }, { k: 'instapay', n: 'InstaPay', r: 0 },
+    { k: 'vodafone', n: 'Vodafone Cash', r: 1.5 }, { k: 'inst', n: 'Installments', r: 5 }];
+  const LISTED = 325;
+  let shownTotal = 340;
+  $('#pms').innerHTML = PAY.map((p, i) => `<button class="pm" data-k="${p.k}" aria-pressed="${i === 0}">${p.n}<em>${p.r ? '+' + p.r + '%' : '0%'}</em></button>`).join('');
+  const price = p => {
+    const fee = Math.round(LISTED * p.r / 100 * 2) / 2; // same 0.5-EGP rounding as payFee()
+    const total = LISTED + fee;
+    $$('.pm').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === p.k));
+    $('#q-fee-l').textContent = p.r ? `${p.n} fee (+${p.r}%)` : `${p.n} fee`;
+    $('#q-fee').textContent = '+' + fee.toFixed(2);
+    $('#q-fee-row').classList.toggle('zero', fee === 0);
+    $('#q-base').style.width = (LISTED / total * 100) + '%'; $('#q-add').style.width = (fee / total * 100) + '%';
+    $('#q-note').textContent = fee ? `${p.n} adds EGP ${fee % 1 ? fee.toFixed(2) : fee} on top of the listed price.` : 'No fee: you pay exactly the listed price.';
+    const from = shownTotal, n = $('#q-total'), t0 = performance.now();
+    shownTotal = total;
+    if (reduce) { n.textContent = total.toFixed(2); return; }
+    const step = t => { const k = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - k, 3); n.textContent = (from + (total - from) * e).toFixed(2); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  $('#pms').addEventListener('click', e => { const b = e.target.closest('.pm'); if (b) price(PAY.find(p => p.k === b.dataset.k)); });
+  price(PAY[0]);
+  // subtle tilt follows the pointer
+  const dev = $('#device');
+  if (!reduce && matchMedia('(pointer:fine)').matches) {
+    dev.parentElement.addEventListener('mousemove', e => { const r = dev.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; dev.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`; });
+    dev.parentElement.addEventListener('mouseleave', () => { dev.style.transform = ''; });
+  }
+
+  /* ============ activity drawer (shared by Gantt, PERT table, network) ============ */
+  const SLIP_NOTE = {
+    A: 'Idea scoring ran one day over.', B: 'Customer interviews depended on other people’s time.', C: 'Deck finished 11 Nov, presented 12 Nov.',
+    D: 'The MVP list was finalised together with the pitch deck.', E: 'Started 3 days early, then rewritten twice: out-of-stock and filter fixes (30 Nov), then the layered engine (2 Dec).',
+    F: 'Stores blocking bots forced retries, a WebView fallback and per-store caches.', G: 'Switched to Firebase Auth + Firestore on 1 Dec. Supabase is scheduled as change request CR2.',
+    H: 'First UI on 9 Nov; final screens split by owner on 2–3 Dec.', J: 'In-app alerts and the cloud watchlist are done; push notifications are not built.',
+    K: 'Not started. Scheduled 5–10 Dec (Ahmed Shalkamy).', L: 'Not started. Camera search (Omar Afifi) and GPS region (Youssef Naser) scheduled 5–9 Dec.',
+    M: '81 tests so far; full run on two phones 11–14 Dec.', N: 'Customer acceptance booked for 15–17 Dec.', O: 'Docs pulled forward to 4 Dec to protect the Week 12 date.' };
+  const RANGE = [day('2026-10-26'), day('2026-12-27')];
+  const pct = iso => ((day(iso) - RANGE[0]) / (RANGE[1] - RANGE[0]) * 100).toFixed(2);
+  const rail = (s, f, style) => s && f ? `<i style="left:${pct(s)}%;width:${Math.max(1, pct(f) - pct(s) + 1.6)}%;${style}"></i>` : '';
+  function openActivity(id) {
+    const a = A[id];
+    const fin = a.af || a.ff;
+    const html = `
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${a.crit ? '<span class="pill crit">Critical path</span>' : `<span class="pill">Slack ${a.slack} d</span>`}
+        <span class="pill ${a.state.startsWith('done') ? 'ok' : a.state === 'not started' ? '' : 'accent'}">${esc(a.state)}</span>
+        ${a.slip > 0 ? `<span class="pill crit">+${a.slip} d late</span>` : `<span class="pill ok">${a.slip === 0 ? 'on time' : a.slip + ' d early'}</span>`}</div>
+      <div class="d-sec"><h4>Planned vs actual</h4><div class="compare">
+        <div class="row"><span>Planned</span><span class="rail">${rail(a.ps, a.pf, 'background:var(--planned)')}</span></div>
+        <div class="row"><span>Actual</span><span class="rail">${rail(a.as_, a.af || (a.as_ ? D.status : null), 'background:var(--accent)')}${!a.af && a.ff ? rail(a.as_ ? D.status : a.fs, a.ff, 'background:repeating-linear-gradient(45deg,var(--accent) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--accent)') : ''}</span></div>
+        <div class="row"><span></span><span class="mono" style="display:flex;justify-content:space-between;font-size:11px"><span>26 Oct</span><span>4 Dec</span><span>27 Dec</span></span></div></div></div>
+      <dl class="kv">
+        <dt>Owner</dt><dd>${esc(a.owner.replace(/\b(MR|MH|OA|YN|AS)\b/g, k => M[k].name))}</dd>
+        <dt>Planned</dt><dd>${fmt(a.ps)} → ${fmt(a.pf)} · ${a.E} d</dd>
+        <dt>Actual</dt><dd>${a.as_ ? fmt(a.as_) + (a.est ? ' (est.)' : '') + ' → ' + (a.af ? fmt(a.af) : 'in progress') : 'not started'}</dd>
+        ${a.ff ? `<dt>Forecast finish</dt><dd>${fmt(a.ff)}</dd>` : ''}
+        <dt>Finish variance</dt><dd style="color:${a.slip > 0 ? 'var(--critical)' : 'var(--success)'}">${a.slip > 0 ? '+' : ''}${a.slip} days</dd>
+        <dt>Effort</dt><dd>${a.planH} h planned · ${a.actH} h so far (est.)</dd>
+        <dt>Depends on</dt><dd>${a.preds.length ? a.preds.map(p => `<a href="#" data-act="${p}" style="color:var(--accent-ink)">${p} · ${esc(A[p].name.split(' (')[0])}</a>`).join('<br>') : 'Project start'}</dd></dl>
+      <div class="d-sec"><h4>PERT estimate</h4><div class="math">
+        O = <b>${a.O}</b> · M = <b>${a.M}</b> · P = <b>${a.P}</b> days<br>
+        E = (${a.O} + 4×${a.M} + ${a.P}) ÷ 6 = <b>${a.E} d</b><br>
+        σ = (${a.P} − ${a.O}) ÷ 6 = <b>${a.sd}</b> · σ² = <b>${(a.sd * a.sd).toFixed(2)}</b><br>
+        ES <b>${a.ES}</b> · EF <b>${a.EF}</b> · LS <b>${a.LS}</b> · LF <b>${a.LF}</b> · slack <b>${a.slack}</b></div></div>
+      <div class="d-sec"><h4>What happened</h4><p style="margin:0;color:var(--ink-2)">${esc(SLIP_NOTE[id] || '')}</p></div>
+      <div class="d-sec"><h4>Evidence</h4><p style="margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.7">${linkHashes(a.ev)}</p></div>`;
+    openDrawer({ kicker: `Activity ${id}${a.crit ? ' · critical path' : ''}`, title: a.name, html });
+    $$('[data-act]', $('#d-body')).forEach(l => l.addEventListener('click', e => { e.preventDefault(); openActivity(l.dataset.act); }));
+  }
+
+  /* ============ OVERVIEW ============ */
+  function renderOverview() {
+    const k = [['44', '', '', 'commits on GitHub, 28 Oct → 3 Dec'], ['5', '', '', 'contributors, each owning a folder'], ['81', '', '', 'automated tests in 6 files'],
+      ['33', '', '', 'store sources incl. Amazon EG & Noon EG'], ['54', '', 'd', 'planned critical path, 28 Oct → 20 Dec'], ['5', '+', 'd', 'MVP slip; Week 12 still holds']];
+    $('#kpis').innerHTML = k.map(([n, p, s, l], i) => `<div class="card kpi hover${i === 5 ? ' crit' : ''}" style="--i:${i}"><b data-count="${n}" data-prefix="${p}" data-suffix="${s}">0</b><span>${l}</span></div>`).join('');
+    const stack = [['Flutter · Dart', 1], ['Firebase Auth + Firestore', 1], ['Google Sign-In', 1, 'Google API'], ['Google Fonts', 1, 'Google API'], ['Supabase', 0, 'CR2'], ['AI deal assistant', 0, 'K'], ['Camera search', 0, 'L'], ['GPS delivery region', 0, 'L']];
+    const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>';
+    const nav = (v, t, big, s) => `<div class="card click nav-card c3" data-go="${v}" role="link" tabindex="0"><div><div class="label">${t}</div><div class="big">${big}</div><p style="margin-top:6px">${s}</p></div><div class="go"><span>Open view</span>${arrow}</div></div>`;
+    $('#charter').innerHTML = `
+      <div class="card c5" style="--i:0"><div class="label">Deliverable 1 · Project charter <span class="pill">baseline 12 Nov</span></div>
+        <h3 style="font-size:22px;letter-spacing:-.025em;line-height:1.3;font-weight:500">A top-up listed at <span style="text-decoration:line-through;text-decoration-color:var(--critical);color:var(--ink-3)">EGP 325</span> costs EGP 340 once the card fee is added. Sa3ar shows that number before you pay.</h3>
+        <p style="margin-top:14px">Sponsor: MS3106 &amp; Mobile Programming tutors, EUE · PM: Mohamed Rabiea · Budget: 540 effort hours over 54 days.</p></div>
+      <div class="card c7" style="--i:1"><div class="label">Objectives</div><ol class="ol">
+        <li>Ship a Flutter MVP that searches live Egyptian store prices and shows <span class="mono" style="font-size:12.5px">final = base + fee + delivery − promo</span>, by M2 (6 Dec).</li>
+        <li>Meet every Mobile Programming rubric item: Supabase, Google API, AI, camera, GPS, dark mode.</li>
+        <li>Present plan vs actual in ten minutes at Week 12 (M3, 21 Dec).</li></ol></div>
+      <div class="card c4" style="--i:2"><div class="label">Scope · in</div><p>Live search incl. Amazon EG &amp; Noon EG · fee breakdown for 5 payment methods · verified-seller badge · alerts, watchlist &amp; price history · Google login + guest · Arabic/English · light/dark</p>
+        <div class="label" style="margin-top:16px">Scope · out</div><p>Buying inside the app · iOS release · WhatsApp premium alerts · server-side scrapers</p></div>
+      <div class="card c4" style="--i:3"><div class="label">Tech stack <span style="display:flex;gap:10px;font-size:11.5px"><span><i class="dot ok"></i> live</span><span><i class="dot hollow"></i> 5–10 Dec</span></span></div>
+        <div class="chips">${stack.map(([n, live, t]) => `<span class="chip"><i class="dot ${live ? 'ok' : 'hollow'}"></i>${n}${t ? ` <em>${t}</em>` : ''}</span>`).join('')}</div></div>
+      <div class="card c4" style="--i:4"><div class="label">Success criteria</div><ol class="ol" style="font-size:13.5px">
+        <li>Final price matches checkout within the agreed tolerance.</li><li>Cached results in under 1 s; refresh never freezes the UI.</li>
+        <li>Out-of-stock offers never shown as best price.</li><li>All rubric features live on an Android phone.</li><li>Real customer signs off the acceptance test.</li></ol></div>
+      ${nav('schedule', 'Schedule & PERT', '+13 d', 'Biggest slip: the price engine, rewritten twice.')}
+      ${nav('critical', 'Critical path & architecture', '54 days', 'A → B → C → E → H → J → M → N → O')}
+      ${nav('team', 'Team & Git', '44 commits', 'Five contributors, each owning a folder.')}
+      ${nav('risks', 'Risks & SDLC', '14 risks', 'Cause → event → effect, reviewed every two weeks.')}`;
+    $$('#charter .nav-card').forEach(c => c.addEventListener('keydown', e => { if (e.key === 'Enter') show(c.dataset.go); }));
+    $$('#charter>*').forEach((c, i) => c.style.setProperty('--i', i));
+  }
+
+  /* ============ SCHEDULE ============ */
+  function renderSchedule() {
+    const svg = $('#gantt');
+    const start = RANGE[0], end = RANGE[1];
+    const days = (end - start) / 864e5 + 1;
+    const LEFT = 250, PX = 13.2, TOP = 46, ROW = 32;
+    const W = LEFT + days * PX + 70;
+    const rows = [...D.acts.map(a => ({ a })), ...D.crs.map(c => ({ c })), ...D.ms.map(m => ({ m }))];
+    const H = TOP + rows.length * ROW + 24;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.minWidth = '980px';
+    const x = iso => LEFT + ((day(iso) - start) / 864e5) * PX;
+    const defs = svgEl('defs', {}, svg);
+    const pat = svgEl('pattern', { id: 'hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+    svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: 'var(--accent)', 'stroke-width': 2.4 }, pat);
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      if (d.getDay() !== 1) continue;
+      const gx = LEFT + ((d - start) / 864e5) * PX;
+      svgEl('line', { x1: gx, y1: TOP - 10, x2: gx, y2: H - 16, stroke: 'var(--hairline)' }, svg);
+      svgEl('text', { x: gx + 4, y: TOP - 16, class: 't3 mono', 'font-size': 10.5 }, svg).textContent = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+    }
+    const sx = x(D.status) + PX / 2;
+    svgEl('rect', { x: sx - 30, y: 6, width: 60, height: 18, rx: 9, fill: 'var(--accent)' }, svg);
+    svgEl('text', { x: sx, y: 19, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 600, fill: 'var(--on-accent)' }, svg).textContent = 'Today';
+    svgEl('line', { x1: sx, y1: 24, x2: sx, y2: H - 16, stroke: 'var(--accent)', 'stroke-dasharray': '3 3', 'stroke-opacity': .7 }, svg);
+    const ypos = {};
+    rows.forEach((r, k) => ypos[(r.a || r.c || r.m).id] = TOP + k * ROW);
+    const deps = svgEl('g', { 'stroke-opacity': .5 }, svg);
+    D.acts.forEach(a => a.preds.forEach(p => {
+      const x1 = x(A[p].pf) + PX, y1 = ypos[p] + 9, x2 = x(a.ps), y2 = ypos[a.id] + 9;
+      svgEl('path', { d: `M${x1},${y1}H${x1 + 5}V${y2}H${x2 - 1}`, fill: 'none', stroke: 'var(--ink-4)', 'data-a': a.id, 'data-p': p }, deps);
+    }));
+    const bar = (g, x1, x2, y, h, fill, extra = {}) => svgEl('rect', Object.assign({ x: x1, y, width: Math.max(x2 - x1, 4), height: h, rx: 3, fill, class: 'g-bar' }, extra), g);
+    rows.forEach((r, k) => {
+      const y = TOP + k * ROW;
+      const g = svgEl('g', { class: 'g-row' }, svg);
+      svgEl('rect', { class: 'hit', x: 0, y: y - 2, width: W, height: ROW, rx: 6 }, g);
+      if (r.a) {
+        const a = r.a; g.dataset.crit = a.crit; g.dataset.id = a.id; g.setAttribute('tabindex', 0); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${a.id} ${a.name}, open details`);
+        if (a.crit) svgEl('rect', { x: LEFT - 10, y: y + 2, width: 2.5, height: 21, rx: 1, fill: 'var(--critical)' }, g);
+        const nm = a.name.split(' (')[0];
+        svgEl('text', { x: LEFT - 18, y: y + 12, 'text-anchor': 'end', 'font-size': 12.5, 'font-weight': a.crit ? 600 : 450 }, g).textContent = nm.length > 32 ? nm.slice(0, 31) + '…' : nm;
+        svgEl('text', { x: LEFT - 18, y: y + 25, 'text-anchor': 'end', 'font-size': 10, class: 't3 mono' }, g).textContent = `${a.id} · ${a.owner}`;
+        bar(g, x(a.ps), x(a.pf) + PX, y + 2, 8, 'var(--planned)');
+        if (a.as_) {
+          bar(g, x(a.as_), x(a.af || D.status) + PX, y + 13, 10, 'var(--accent)', { style: 'animation-delay:.12s' });
+          if (!a.af && a.ff) bar(g, x(D.status) + PX, x(a.ff) + PX, y + 13, 10, 'url(#hatch)', { stroke: 'var(--accent)', 'stroke-width': 1, class: 'g-bar g-fc', style: 'animation-delay:.25s' });
+        } else if (a.fs) bar(g, x(a.fs), x(a.ff) + PX, y + 13, 10, 'url(#hatch)', { stroke: 'var(--accent)', 'stroke-width': 1, class: 'g-bar g-fc', style: 'animation-delay:.25s' });
+        const endx = Math.max(x(a.pf) + PX, x(a.af || a.ff || a.pf) + PX);
+        const tx = endx > sx - 40 && endx < sx + 30 ? sx + 6 : endx + 6;
+        svgEl('text', { x: tx, y: y + 22, 'font-size': 10.5, 'font-weight': 600, class: 'mono', fill: a.slip > 3 ? 'var(--critical)' : 'var(--ink-3)' }, g).textContent = a.slip > 0 ? `+${a.slip}d` : `${a.slip}d`;
+        const open = () => { $$('.g-row.sel', svg).forEach(n => n.classList.remove('sel')); g.classList.add('sel'); openActivity(a.id); };
+        g.addEventListener('click', open); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        bindTip(g, `<b>${a.id} · ${esc(nm)}</b><br>Planned ${fmt(a.ps)} → ${fmt(a.pf)} · ${a.slip > 0 ? '+' : ''}${a.slip} d<br><span style="color:var(--ink-3)">Click for PERT maths &amp; commits</span>`);
+      } else if (r.c) {
+        const c = r.c; g.dataset.crit = 'false';
+        svgEl('text', { x: LEFT - 18, y: y + 12, 'text-anchor': 'end', 'font-size': 12.5 }, g).textContent = c.id === 'CR1' ? 'PC Builder (unplanned)' : 'Supabase migration';
+        svgEl('text', { x: LEFT - 18, y: y + 25, 'text-anchor': 'end', 'font-size': 10, class: 't3 mono' }, g).textContent = `${c.id} · change request`;
+        bar(g, x(c.s), x(c.f) + PX, y + 13, 10, c.state === 'done' ? 'var(--ink-3)' : 'none', c.state === 'done' ? {} : { stroke: 'var(--ink-3)', 'stroke-dasharray': '4 2' });
+        g.addEventListener('click', () => openDrawer({ kicker: `${c.id} · change request`, title: c.name, html: `<dl class="kv"><dt>Dates</dt><dd>${fmt(c.s)} → ${fmt(c.f)}</dd><dt>Owner</dt><dd>${esc(c.owner)}</dd><dt>Status</dt><dd>${c.state}</dd><dt>Baseline</dt><dd>Not in the 12 Nov plan; logged in the risk list (${c.id === 'CR1' ? 'R13' : 'R9'})</dd></dl><div class="d-sec"><h4>Evidence</h4><p style="margin:0;color:var(--ink-2)">${linkHashes(c.ev)}</p></div>` }));
+      } else {
+        const m = r.m; g.dataset.crit = 'true';
+        svgEl('text', { x: LEFT - 18, y: y + 17, 'text-anchor': 'end', 'font-size': 12.5, 'font-weight': 600 }, g).textContent = `${m.id} · ${m.name}`;
+        const dia = (cx, fill, stroke) => svgEl('path', { d: `M${cx},${y + 6} l7,7 l-7,7 l-7,-7z`, fill, stroke, 'stroke-width': 1.6 }, g);
+        dia(x(m.plan) + PX / 2, 'var(--planned)', 'none');
+        dia(x(m.act) + PX / 2, m.fc ? 'var(--surface-1)' : 'var(--accent)', 'var(--accent)');
+        const sl = (day(m.act) - day(m.plan)) / 864e5;
+        svgEl('text', { x: Math.max(x(m.plan), x(m.act)) + PX + 10, y: y + 17, 'font-size': 10.5, class: 'mono', fill: sl > 0 ? 'var(--critical)' : 'var(--ink-3)' }, g).textContent = sl > 0 ? `+${sl}d forecast` : (m.fc ? 'on time · forecast' : 'on time');
+        bindTip(g, `<b>${m.id} · ${esc(m.name)}</b><br>Planned ${fmt(m.plan)} · ${m.fc ? 'forecast' : 'actual'} ${fmt(m.act)}`);
+      }
+    });
+    const seg = (id, fn) => $$(`#${id} button`).forEach(b => b.addEventListener('click', () => { $$(`#${id} button`).forEach(q => q.setAttribute('aria-pressed', q === b)); fn(b.dataset.v); }));
+    seg('g-filter', v => {
+      $$('.g-row', svg).forEach(r => r.classList.toggle('dim', v === 'crit' && r.dataset.crit !== 'true'));
+      $$('path[data-a]', svg).forEach(p => { const a = A[p.dataset.a], q = A[p.dataset.p]; p.style.opacity = v === 'crit' && !(a.crit && q.crit && q.EF === a.ES) ? .06 : ''; });
+    });
+    seg('g-fc', v => $$('.g-fc', svg).forEach(r => r.style.opacity = v === 'off' ? 0 : 1));
+
+    $('#pert').innerHTML = `<thead><tr><th>ID</th><th>Activity</th><th>O</th><th>M</th><th>P</th><th>E</th><th>σ</th><th>Slack</th><th>Slip</th></tr></thead><tbody>${
+      D.acts.map(a => `<tr class="click" data-act="${a.id}" tabindex="0"><td class="m">${a.crit ? `<span style="color:var(--critical)">${a.id}</span>` : a.id}</td><td>${esc(a.name.split(' (')[0])}</td><td class="m">${a.O}</td><td class="m">${a.M}</td><td class="m">${a.P}</td><td class="m"><b>${a.E}</b></td><td class="m">${a.sd.toFixed(2)}</td><td class="m">${a.slack}</td><td class="m" style="color:${a.slip > 3 ? 'var(--critical)' : 'var(--ink-3)'}">${a.slip > 0 ? '+' : ''}${a.slip}</td></tr>`).join('')}</tbody>`;
+    $$('#pert tr.click').forEach(r => { r.addEventListener('click', () => openActivity(r.dataset.act)); r.addEventListener('keydown', e => { if (e.key === 'Enter') openActivity(r.dataset.act); }); });
+    $('#cp-math').innerHTML = `${D.crit.join(' → ')}<br>${D.crit.map(i => A[i].E).join(' + ')} = <b>${D.finish} days</b><br>variance <b>${D.cpvar}</b> · σ <b>${D.cpsd}</b> days`;
+    $('#prob').innerHTML = [['20 Dec', 50], ['22 Dec', 72], ['24 Dec', 88], ['27 Dec', 98]].map(([d, p], i) => `<div><span>${d}</span><span class="bar-track"><i style="width:${p}%;animation-delay:${i * .1}s"></i></span><span class="mono" style="text-align:right">${p}%</span></div>`).join('');
+    $('#ms').innerHTML = D.ms.map(m => { const sl = (day(m.act) - day(m.plan)) / 864e5; return `<div><span class="id">${m.id}</span><span>${esc(m.name)}<br><span style="font-size:12px;color:var(--ink-3)">plan ${fmt(m.plan)} · ${m.fc ? 'forecast' : 'actual'} ${fmt(m.act)}</span></span><span class="pill ${sl > 0 ? 'crit' : 'ok'}">${sl > 0 ? '+' + sl + ' d' : 'on time'}</span></div>`; }).join('');
+  }
+
+  /* ============ CRITICAL PATH + ARCHITECTURE ============ */
+  function renderCritical() {
+    // ---- AoN network
+    const svg = $('#net');
+    const level = { A: 1, B: 2, C: 3, D: 3, E: 4, F: 4, G: 4, H: 5, K: 5, J: 6, L: 6, M: 7, N: 8, O: 9 };
+    const row = { A: 1, B: 1, C: 1, D: 2, E: 1, F: 2, G: 0, H: 1, K: 2, J: 1, L: 0, M: 1, N: 1, O: 1 };
+    const NW = 112, NH = 90, CX = 126, CY = 120, X0 = 50, Y0 = 18;
+    const pos = {}; for (const k in level) pos[k] = [X0 + (level[k] - 1) * CX, Y0 + row[k] * CY];
+    pos.S = [8, Y0 + CY + NH / 2 - 12]; pos.Z = [X0 + 8 * CX + NW + 18, Y0 + CY + NH / 2 - 12];
+    const W = pos.Z[0] + 46, H = Y0 + 2 * CY + NH + 22;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.minWidth = '1000px';
+    const defs = svgEl('defs', {}, svg);
+    [['an', 'var(--ink-4)'], ['ac', 'var(--critical)']].forEach(([id, c]) => { const m = svgEl('marker', { id, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 6, markerHeight: 6, orient: 'auto' }, defs); svgEl('path', { d: 'M0,0L8,4L0,8z', fill: c }, m); });
+    const out = id => id === 'S' || id === 'Z' ? [pos[id][0] + 24, pos[id][1] + 12] : [pos[id][0] + NW, pos[id][1] + NH / 2];
+    const inn = id => id === 'S' || id === 'Z' ? [pos[id][0], pos[id][1] + 12] : [pos[id][0], pos[id][1] + NH / 2];
+    const edges = [['S', 'A'], ...D.acts.flatMap(a => a.preds.map(p => [p, a.id])), ['O', 'Z']];
+    const eg = svgEl('g', {}, svg);
+    edges.forEach(([p, q]) => {
+      const crit = (p === 'S' || A[p].crit) && (q === 'Z' || A[q].crit) && (p === 'S' || q === 'Z' || A[p].EF === A[q].ES);
+      const [x1, y1] = out(p), [x2, y2] = inn(q), mx = (x1 + x2) / 2;
+      svgEl('path', { d: `M${x1},${y1}C${mx},${y1} ${mx},${y2} ${x2 - 2},${y2}`, class: 'edge' + (crit ? ' crit' : ''), 'marker-end': `url(#${crit ? 'ac' : 'an'})`, 'data-p': p, 'data-q': q }, eg);
+    });
+    ['S', 'Z'].forEach(id => { const [x, y] = pos[id]; svgEl('circle', { cx: x + 12, cy: y + 12, r: 11, fill: 'var(--critical)' }, svg); svgEl('text', { x: x + 12, y: y + 42, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600 }, svg).textContent = id === 'S' ? 'Start' : 'End'; svgEl('text', { x: x + 12, y: y + 56, 'text-anchor': 'middle', 'font-size': 10.5, class: 't3 mono' }, svg).textContent = id === 'S' ? 'day 0' : 'day 54'; });
+    const preds = id => { const s = new Set(); const go = i => (A[i] ? A[i].preds : []).forEach(p => { if (!s.has(p)) { s.add(p); go(p); } }); go(id); return s; };
+    const succs = id => { const s = new Set(); const go = i => D.acts.filter(a => a.preds.includes(i)).forEach(a => { if (!s.has(a.id)) { s.add(a.id); go(a.id); } }); go(id); return s; };
+    const trace = id => {
+      const keep = id ? new Set([id, ...preds(id), ...succs(id), 'S', 'Z']) : null;
+      $$('.node', svg).forEach(n => n.classList.toggle('dim', !!keep && !keep.has(n.dataset.id)));
+      $$('.edge', svg).forEach(e => e.classList.toggle('dim', !!keep && !(keep.has(e.dataset.p) && keep.has(e.dataset.q))));
+    };
+    D.acts.forEach(a => {
+      const [x, y] = pos[a.id];
+      const g = svgEl('g', { class: 'node' + (a.crit ? ' crit' : ''), 'data-id': a.id, tabindex: 0, role: 'button', 'aria-label': `${a.id} ${a.name}` }, svg);
+      svgEl('rect', { class: 'box', x, y, width: NW, height: NH, rx: 10 }, g);
+      const ln = yy => svgEl('line', { x1: x, y1: yy, x2: x + NW, y2: yy, stroke: a.crit ? 'var(--critical)' : 'var(--hairline-strong)', 'stroke-opacity': a.crit ? .4 : 1 }, g);
+      ln(y + 23); ln(y + NH - 23);
+      const t = (tx, ty, s, o = {}) => { svgEl('text', Object.assign({ x: tx, y: ty, 'text-anchor': 'middle', 'font-size': 11, class: 'mono t3' }, o), g).textContent = s; };
+      t(x + 16, y + 16, a.ES); t(x + NW / 2, y + 16, a.E + ' d', { class: 'mono', 'font-weight': 700, 'font-size': 12 }); t(x + NW - 16, y + 16, a.EF);
+      t(x + 16, y + NH - 8, a.LS); t(x + NW / 2, y + NH - 8, 'S ' + a.slack, { class: 'mono', 'font-weight': a.crit ? 700 : 400, fill: a.crit ? 'var(--critical)' : 'var(--ink-3)' }); t(x + NW - 16, y + NH - 8, a.LF);
+      svgEl('text', { x: x + 9, y: y + 44, 'font-size': 14, 'font-weight': 700 }, g).textContent = a.id;
+      const words = a.name.split(' (')[0].split(' '), lines = [''];
+      words.forEach(w => { if ((lines.at(-1) + ' ' + w).trim().length > 13) lines.push(w); else lines[lines.length - 1] = (lines.at(-1) + ' ' + w).trim(); });
+      lines.slice(0, 2).forEach((l, i) => { svgEl('text', { x: x + 24, y: y + 44 + i * 14, 'font-size': 12 }, g).textContent = l + (i === 1 && lines.length > 2 ? '…' : ''); });
+      g.addEventListener('mouseenter', () => trace(a.id)); g.addEventListener('mouseleave', () => trace(null));
+      g.addEventListener('focus', () => trace(a.id)); g.addEventListener('blur', () => trace(null));
+      g.addEventListener('click', () => openActivity(a.id)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openActivity(a.id); } });
+    });
+    $('#cp-title').textContent = `critical path · ${D.crit.join(' → ')} = ${D.finish} days`;
+
+    // ---- architecture (aggregated from real import lines in lib/)
+    const arch = $('#arch');
+    const tree = Object.fromEntries(D.tree.map(t => [t.key, t]));
+    const L = [
+      { id: 'main', x: 20, y: 172, t: 'main.dart', s: 'entry · Firebase init', key: 'main' },
+      { id: 'screens', x: 214, y: 172, t: 'screens/', s: '7 screens', key: 'screens' },
+      { id: 'widgets', x: 408, y: 172, t: 'widgets/', s: '8 reusable widgets', key: 'widgets' },
+      { id: 'core', x: 602, y: 172, t: 'core/', s: 'state · theme · strings', key: 'core' },
+      { id: 'engine', x: 796, y: 82, t: 'engine/', s: 'fees · live fetch · builder', key: 'engine' },
+      { id: 'data', x: 796, y: 268, t: 'data/', s: 'models · repository', key: 'data' },
+      { id: 'stores', x: 992, y: 20, t: 'Store websites', s: 'http · html · WebView', ext: 1 },
+      { id: 'prefs', x: 992, y: 124, t: 'Device cache', s: 'shared_preferences', ext: 1 },
+      { id: 'fs', x: 992, y: 228, t: 'Cloud Firestore', s: 'watchlist · history', ext: 1 },
+      { id: 'auth', x: 992, y: 332, t: 'Firebase Auth', s: 'Google Sign-In', ext: 1 }];
+    const NWa = 166, NHa = 64;
+    const byId = Object.fromEntries(L.map(n => [n.id, n]));
+    const E = [['main', 'screens', 'welcome_screen'], ['main', 'widgets', 'app_scaffold'], ['main', 'core', 'app_state, theme'], ['main', 'auth', 'Firebase.initializeApp'],
+      ['screens', 'widgets', 'product_card, pill_chip …'], ['screens', 'core', 'app_state, strings, theme'], ['screens', 'engine', 'builder, core'], ['screens', 'data', 'models'], ['screens', 'auth', 'Google Sign-In'],
+      ['widgets', 'screens', 'app_scaffold → 5 screens'], ['widgets', 'core', 'app_state, theme'], ['widgets', 'engine', 'builder'], ['widgets', 'data', 'models'],
+      ['core', 'engine', 'core, live, builder'], ['core', 'data', 'models'], ['core', 'prefs', 'saved settings'],
+      ['engine', 'stores', 'live.dart'], ['engine', 'prefs', '72 h price cache'], ['data', 'fs', 'sa3ar_repository'], ['data', 'auth', 'current user']];
+    const W2 = 1170, H2 = 420;
+    arch.setAttribute('viewBox', `0 0 ${W2} ${H2}`); arch.style.minWidth = '1000px';
+    const d2 = svgEl('defs', {}, arch);
+    [['aa', 'var(--ink-4)'], ['ah', 'var(--accent)']].forEach(([id, c]) => { const m = svgEl('marker', { id, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 6, markerHeight: 6, orient: 'auto' }, d2); svgEl('path', { d: 'M0,0L8,4L0,8z', fill: c }, m); });
+    const eg2 = svgEl('g', {}, arch);
+    E.forEach(([f, t, why]) => {
+      const a = byId[f], b = byId[t];
+      let d;
+      if (b.x > a.x) {
+        const x1 = a.x + NWa, y1 = a.y + NHa / 2, x2 = b.x, y2 = b.y + NHa / 2;
+        const skip = Math.round((b.x - a.x) / 194) - 1;
+        if (skip > 0 && Math.abs(y1 - y2) < 4) { const lift = 42 + skip * 26; d = `M${a.x + NWa / 2},${a.y} C${a.x + NWa / 2},${a.y - lift} ${b.x + NWa / 2},${b.y - lift} ${b.x + NWa / 2},${b.y - 2}`; }
+        else { const mx = (x1 + x2) / 2; d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2 - 2},${y2}`; }
+      } else { const x1 = a.x + NWa / 2, x2 = b.x + NWa / 2, y = a.y + NHa; d = `M${x1},${y} C${x1},${y + 70} ${x2},${y + 70} ${x2},${y + 2}`; }
+      const p = svgEl('path', { d, class: 'edge', 'marker-end': 'url(#aa)', 'data-f': f, 'data-t': t }, eg2);
+      p.dataset.why = why;
+    });
+    const hl = id => {
+      $$('.edge', arch).forEach(e => { const on = id && (e.dataset.f === id || e.dataset.t === id); e.classList.toggle('hot', !!on); e.setAttribute('marker-end', on ? 'url(#ah)' : 'url(#aa)'); e.classList.toggle('dim', !!id && !on); });
+      const keep = id ? new Set([id, ...E.filter(e => e[0] === id || e[1] === id).flat()]) : null;
+      $$('.node', arch).forEach(n => n.classList.toggle('dim', !!keep && !keep.has(n.dataset.id)));
+    };
+    L.forEach(n => {
+      const g = svgEl('g', { class: 'node', 'data-id': n.id, tabindex: 0, role: 'button', 'aria-label': n.t }, arch);
+      svgEl('rect', { class: 'box', x: n.x, y: n.y, width: NWa, height: NHa, rx: 10, ...(n.ext ? { 'stroke-dasharray': '4 3' } : {}) }, g);
+      svgEl('text', { x: n.x + 14, y: n.y + 26, 'font-size': 13.5, 'font-weight': 600, class: n.ext ? '' : 'mono' }, g).textContent = n.t;
+      svgEl('text', { x: n.x + 14, y: n.y + 45, 'font-size': 11.5, class: 't3' }, g).textContent = n.s;
+      if (!n.ext) {
+        const t = tree[n.key], owners = [...new Set([t.owner, ...t.files.filter(f => f[2]).map(f => f[2])])];
+        owners.forEach((o, i) => { const bx = n.x + NWa - 34 - i * 34; svgEl('rect', { x: bx, y: n.y + 10, width: 28, height: 17, rx: 4, fill: 'var(--accent-soft)' }, g); svgEl('text', { x: bx + 14, y: n.y + 22, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 600, class: 'mono', fill: 'var(--accent-ink)' }, g).textContent = o; });
+      }
+      g.addEventListener('mouseenter', () => hl(n.id)); g.addEventListener('mouseleave', () => hl(null));
+      g.addEventListener('focus', () => hl(n.id)); g.addEventListener('blur', () => hl(null));
+      const open = () => {
+        const outE = E.filter(e => e[0] === n.id), inE = E.filter(e => e[1] === n.id);
+        let html = '';
+        if (!n.ext) {
+          const t = tree[n.key], total = t.files.reduce((s, f) => s + f[1], 0);
+          html += `<dl class="kv"><dt>Folder</dt><dd class="mono">${t.dir}/</dd><dt>Owner</dt><dd>${M[t.owner].name} <span class="mono" style="color:var(--ink-3)">@${M[t.owner].handle}</span></dd><dt>Commit</dt><dd>${hashLink(t.hash)}</dd><dt>Size</dt><dd>${t.files.length} files · ${total.toLocaleString()} lines</dd></dl>
+            <div class="d-sec"><h4>Files</h4><table class="table">${t.files.map(f => `<tr><td class="m">${f[0]}</td><td class="m" style="text-align:right">${f[1]}</td><td style="text-align:right">${f[2] ? `<span class="ini">${f[2]}</span> ${hashLink(f[3])}` : ''}</td></tr>`).join('')}</table></div>`;
+        }
+        html += `<div class="d-sec"><h4>Depends on</h4>${outE.length ? `<table class="table">${outE.map(e => `<tr><td>${byId[e[1]].t}</td><td class="m" style="color:var(--ink-3)">${esc(e[2])}</td></tr>`).join('')}</table>` : '<p class="note">Nothing — a leaf.</p>'}</div>
+          <div class="d-sec"><h4>Used by</h4>${inE.length ? `<table class="table">${inE.map(e => `<tr><td>${byId[e[0]].t}</td><td class="m" style="color:var(--ink-3)">${esc(e[2])}</td></tr>`).join('')}</table>` : '<p class="note">Nothing imports it.</p>'}</div>`;
+        if (n.id === 'widgets') html += '<p class="note">app_scaffold.dart lives in widgets/ but imports five screens, so widgets/ and screens/ depend on each other. Moving the scaffold into screens/ would remove that loop.</p>';
+        openDrawer({ kicker: n.ext ? 'External service' : 'Layer · lib/', title: n.t, html });
+      };
+      g.addEventListener('click', open); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+    $$('.edge', arch).forEach(e => bindTip(e, () => `<b>${byId[e.dataset.f].t} → ${byId[e.dataset.t].t}</b><br><span class="mono" style="font-size:11.5px">${esc(e.dataset.why)}</span>`));
+  }
+
+  /* ============ TEAM ============ */
+  const COMMITS = [
+    ['35d2572', 'MR', '9 Nov', 'Price engine, catalog and search', ['engine', 'main']], ['fcb518b', 'MR', '30 Nov', 'Engine rewrite + engine tests', ['engine']],
+    ['a99538e', 'MR', '2 Dec', 'engine/, data/, main.dart', ['engine', 'data', 'main']], ['053aa81', 'MR', '2 Dec', 'Engine tests + fixtures', ['tests']],
+    ['3782af1', 'MH', '2 Dec', 'core/: state, theme, strings', ['core']], ['76f5f8a', 'OA', '3 Dec', '5 screens', ['screens']],
+    ['e18f40e', 'YN', '3 Dec', 'Welcome + Sources screens', ['screens']], ['4ef523c', 'YN', '3 Dec', 'App, builder, UI tests', ['tests']], ['6048c32', 'AS', '3 Dec', '8 widgets', ['widgets']]];
+  const FOLDERS = ['main', 'core', 'data', 'engine', 'screens', 'widgets', 'tests'];
+  function openMember(key) {
+    const m = M[key];
+    const mine = COMMITS.filter(c => c[1] === key);
+    const folders = [...new Set(mine.flatMap(c => c[4]))];
+    const html = `
+      <div style="display:flex;gap:14px;align-items:center"><div class="avatar" style="width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font:600 15px var(--mono);background:var(--accent-soft);color:var(--accent-ink)">${key}</div>
+        <div><a class="mono" style="color:var(--accent-ink);text-decoration:none" href="https://github.com/${m.handle}" target="_blank" rel="noopener">@${m.handle}</a><div style="color:var(--ink-3);font-size:13.5px">${esc(m.role)}</div></div></div>
+      <dl class="kv"><dt>Commits</dt><dd>${m.commits}</dd><dt>Lines added</dt><dd>${m.lines.toLocaleString()}</dd><dt>Folders</dt><dd class="mono">${folders.map(f => f === 'main' ? 'lib/main.dart' : f === 'tests' ? 'tests/' : 'lib/' + f + '/').join(' · ')}</dd><dt>Owns next</dt><dd>${esc(m.next)}</dd></dl>
+      <div class="d-sec"><h4>What they built</h4><p style="margin:0;color:var(--ink-2)">${esc(m.built)}</p></div>
+      <div class="d-sec"><h4>Commits</h4><table class="table">${mine.map(c => `<tr><td>${hashLink(c[0])}</td><td class="m" style="color:var(--ink-3)">${c[2]}</td><td>${esc(c[3])}</td></tr>`).join('')}${key === 'MR' ? '<tr><td colspan="3" class="note">+ 35 more: repo setup, uploads and clean-ups (28 Oct – 2 Dec)</td></tr>' : ''}</table></div>`;
+    openDrawer({ kicker: 'Contributor', title: m.name + (m.alias ? ` “${m.alias}”` : ''), html });
+  }
+  function renderTeam() {
+    const svg = $('#graph');
+    const W = 1170, H = 492, colX = [20, 450, 880], nw = [230, 200, 270];
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.minWidth = '980px';
+    const pos = {};
+    D.members.forEach((m, i) => pos['m:' + m.key] = [colX[0], 40 + i * 86, 56]);
+    FOLDERS.forEach((f, i) => pos['f:' + f] = [colX[1], 36 + i * 64, 44]);
+    COMMITS.forEach((c, i) => pos['c:' + c[0]] = [colX[2], 36 + i * 50, 38]);
+    const links = [];
+    COMMITS.forEach(c => c[4].forEach(f => { links.push(['m:' + c[1], 'f:' + f, c[1]]); links.push(['f:' + f, 'c:' + c[0], c[1]]); }));
+    const uniq = [...new Map(links.map(l => [l.join('|'), l])).values()];
+    const eg = svgEl('g', {}, svg);
+    uniq.forEach(([a, b, who]) => {
+      const [x1, y1, h1] = pos[a], [x2, y2, h2] = pos[b];
+      const sx = x1 + nw[colX.indexOf(x1)], sy = y1 + h1 / 2, ex = x2, ey = y2 + h2 / 2, mx = (sx + ex) / 2;
+      svgEl('path', { d: `M${sx},${sy} C${mx},${sy} ${mx},${ey} ${ex},${ey}`, class: 'edge', 'data-a': a, 'data-b': b, 'data-who': who }, eg);
+    });
+    const hl = id => {
+      let who = null, set = null;
+      if (id) {
+        if (id.startsWith('m:')) who = id.slice(2);
+        if (id.startsWith('c:')) who = COMMITS.find(c => 'c:' + c[0] === id)[1];
+        set = new Set();
+        if (who) { set.add('m:' + who); COMMITS.filter(c => c[1] === who && (!id.startsWith('c:') || 'c:' + c[0] === id)).forEach(c => { set.add('c:' + c[0]); c[4].forEach(f => set.add('f:' + f)); }); }
+        else { set.add(id); COMMITS.filter(c => c[4].includes(id.slice(2))).forEach(c => { set.add('c:' + c[0]); set.add('m:' + c[1]); }); }
+      }
+      $$('.edge', svg).forEach(e => { const on = !!set && set.has(e.dataset.a) && set.has(e.dataset.b) && (!who || e.dataset.who === who); e.classList.toggle('hot', on); e.classList.toggle('dim', !!set && !on); });
+      $$('.node', svg).forEach(n => n.classList.toggle('dim', !!set && !set.has(n.dataset.id)));
+      $$('.member').forEach(n => n.classList.toggle('sel', !!who && n.dataset.key === who));
+    };
+    const node = (id, title, sub, chip, onClick) => {
+      const [x, y, h] = pos[id], w = nw[colX.indexOf(x)];
+      const g = svgEl('g', { class: 'node', 'data-id': id, tabindex: 0, role: 'button', 'aria-label': title }, svg);
+      svgEl('rect', { class: 'box', x, y, width: w, height: h, rx: 10 }, g);
+      if (chip) { svgEl('rect', { x: x + 10, y: y + h / 2 - 12, width: 34, height: 24, rx: 7, fill: 'var(--accent-soft)' }, g); svgEl('text', { x: x + 27, y: y + h / 2 + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, class: 'mono', fill: 'var(--accent-ink)' }, g).textContent = chip; }
+      const tx = x + (chip ? 54 : 14);
+      svgEl('text', { x: tx, y: y + (sub ? h / 2 - 3 : h / 2 + 4), 'font-size': 13, 'font-weight': 600, class: id.startsWith('m:') ? '' : 'mono' }, g).textContent = title;
+      if (sub) svgEl('text', { x: tx, y: y + h / 2 + 13, 'font-size': 11, class: 't3' + (id.startsWith('m:') ? ' mono' : '') }, g).textContent = sub;
+      g.addEventListener('mouseenter', () => hl(id)); g.addEventListener('mouseleave', () => hl(null));
+      g.addEventListener('focus', () => hl(id)); g.addEventListener('blur', () => hl(null));
+      g.addEventListener('click', onClick); g.addEventListener('keydown', e => { if (e.key === 'Enter') onClick(); });
+    };
+    D.members.forEach(m => node('m:' + m.key, m.name + (m.alias ? ' · Jo' : ''), '@' + m.handle, m.key, () => openMember(m.key)));
+    const T = Object.fromEntries(D.tree.map(t => [t.key, t]));
+    FOLDERS.forEach(f => { const t = T[f]; node('f:' + f, f === 'main' ? 'lib/main.dart' : t.dir + '/', `${t.files.length} file${t.files.length > 1 ? 's' : ''} · ${t.files.reduce((s, x) => s + x[1], 0).toLocaleString()} lines`, null, () => show('critical')); });
+    COMMITS.forEach(c => node('c:' + c[0], c[0], `${c[2]} · ${c[3]}`, null, () => window.open(commitUrl(c[0]), '_blank', 'noopener')));
+    svgEl('text', { x: colX[0], y: 22, 'font-size': 11, class: 't3 mono' }, svg).textContent = 'PEOPLE';
+    svgEl('text', { x: colX[1], y: 22, 'font-size': 11, class: 't3 mono' }, svg).textContent = 'FOLDERS';
+    svgEl('text', { x: colX[2], y: 22, 'font-size': 11, class: 't3 mono' }, svg).textContent = 'COMMITS';
+
+    $('#members').innerHTML = D.members.map((m, i) => `
+      <div class="card click member" data-key="${m.key}" tabindex="0" role="button" style="--i:${i}">
+        <div class="avatar">${m.key}</div><h3>${m.name}${m.alias ? ' <span style="color:var(--ink-3);font-weight:500">“Jo”</span>' : ''}</h3>
+        <a class="handle" href="https://github.com/${m.handle}" target="_blank" rel="noopener" onclick="event.stopPropagation()">@${m.handle}</a>
+        <div class="role">${m.role}</div>
+        <div class="hashes" style="margin-top:10px">${m.hashes.map(h => `<a class="hash" href="${commitUrl(h)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${h}</a>`).join('')}</div>
+        <div class="stats"><div><b>${m.commits}</b><span>commit${m.commits > 1 ? 's' : ''}</span></div><div style="text-align:right"><b>${m.lines.toLocaleString()}</b><span>lines added</span></div></div></div>`).join('');
+    $$('.member').forEach(c => {
+      c.addEventListener('click', () => openMember(c.dataset.key)); c.addEventListener('keydown', e => { if (e.key === 'Enter') openMember(c.dataset.key); });
+      c.addEventListener('mouseenter', () => hl('m:' + c.dataset.key)); c.addEventListener('mouseleave', () => hl(null));
+    });
+    $('#tree').innerHTML = D.tree.map((d, i) => {
+      const owners = [...new Set([d.owner, ...d.files.filter(f => f[2]).map(f => f[2])])];
+      return `<div class="dir${i === 0 ? ' open' : ''}" role="button" tabindex="0" aria-expanded="${i === 0}"><span class="caret">›</span><b>${d.dir}/</b><span style="color:var(--ink-4)">${d.files.reduce((s, f) => s + f[1], 0).toLocaleString()}</span>
+        <span class="r">${hashLink(d.hash)}${owners.map(o => `<span class="ini">${o}</span>`).join('')}</span></div>
+        <div class="files"><div>${d.files.map(f => `<div class="file"><span>${f[0]}${f[2] ? ` <span class="ini">${f[2]}</span>` : ''}</span><span>${f[1]}</span></div>`).join('')}</div></div>`;
+    }).join('');
+    $$('#tree .dir').forEach(d => { const go = e => { if (e.target.closest('a')) return; const o = d.classList.toggle('open'); d.setAttribute('aria-expanded', o); }; d.addEventListener('click', go); d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
+    $('#git-kv').innerHTML = `<dt>Repository</dt><dd class="mono" style="font-size:12.5px">mohrabiea2252008-ctrl/Sa3ar</dd><dt>Commits</dt><dd>44 · 28 Oct → 3 Dec</dd><dt>Authors</dt><dd>5</dd><dt>Dart today</dt><dd>33 files · ~11,800 lines</dd><dt>Tests</dt><dd>81 cases in 6 files</dd>`;
+  }
+
+  /* ============ RISKS & SDLC ============ */
+  const ST = { open: ['Open', 'crit'], partly: ['Partly handled', 'warn'], closed: ['Closed', 'ok'], controlled: ['Controlled', 'ok'], watching: ['Watching', ''] };
+  function openRisk(id) {
+    const r = D.risks.find(x => x.id === id);
+    openDrawer({ kicker: `Risk ${r.id} · reviewed 4 Dec`, title: r.title, html: `
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="resp ${r.resp}">${r.resp}</span><span class="pill"><i class="dot ${ST[r.status][1]}"></i>${ST[r.status][0]}</span><span class="pill">P ${r.p} · I ${r.i}</span><span class="pill ${r.happened === true ? 'crit' : ''}">${r.happened === true ? 'Happened' : r.happened === false ? 'Not yet' : 'Partly happened'}</span></div>
+      <div class="d-sec"><h4>Cause → event → effect</h4><dl class="kv"><dt>Cause</dt><dd>${esc(r.cause)}</dd><dt>Event</dt><dd>${esc(r.event)}</dd><dt>Effect</dt><dd>${esc(r.effect)}</dd></dl></div>
+      <div class="d-sec"><h4>Response &amp; how it was handled</h4><p style="margin:0;color:var(--ink-2)">${esc(r.handled)}</p></div>
+      <p class="note">Full bi-weekly history (12 Nov · 26 Nov · 4 Dec) is in 06_Risk_List.pdf in the PDF vault.</p>` });
+  }
+  function renderRisks() {
+    $('#sprints').innerHTML = D.sprints.map((s, i) => `
+      <div class="card sprint${s.done ? ' hover' : ' todo'}" style="--i:${i}"><div class="top"><span class="mono" style="font-size:11.5px;color:var(--ink-3)">${s.d}</span>${s.done ? '<span class="pill ok">done</span>' : '<span class="pill">planned</span>'}</div>
+        <h3>${s.n}</h3><div class="stage">${s.stage}</div><p>${s.g}</p><div class="hashes">${s.ev.map(hashLink).join('')}</div></div>`).join('');
+    $('#risks').innerHTML = D.risks.map(r => `
+      <article class="card click risk" data-id="${r.id}" data-resp="${r.resp}" data-status="${r.status}" data-happened="${r.happened === true}" tabindex="0" role="button">
+        <div class="head"><span class="rid">${r.id}</span><h3>${r.title}</h3><span class="resp ${r.resp}">${r.resp}</span></div>
+        <div class="cee"><div><span>cause</span>${r.cause}</div><div><span>event</span>${r.event}</div><div><span>effect</span>${r.effect}</div></div>
+        <div class="foot"><span style="display:inline-flex;gap:6px;align-items:center"><i class="dot ${ST[r.status][1]}"></i>${ST[r.status][0]}</span><span>P ${r.p} · I ${r.i}</span><span>${r.happened === true ? 'happened' : r.happened === false ? 'not yet' : 'partly'}</span></div></article>`).join('');
+    $$('.risk').forEach(c => { c.addEventListener('click', () => openRisk(c.dataset.id)); c.addEventListener('keydown', e => { if (e.key === 'Enter') openRisk(c.dataset.id); }); });
+    let resp = 'all', stat = 'all';
+    const apply = () => {
+      let n = 0;
+      $$('.risk').forEach(r => {
+        const s = r.dataset.status;
+        const ok = (resp === 'all' || r.dataset.resp === resp) && (stat === 'all' || (stat === 'open' && (s === 'open' || s === 'partly')) || (stat === 'handled' && ['closed', 'controlled', 'watching'].includes(s)) || (stat === 'happened' && r.dataset.happened === 'true'));
+        r.classList.toggle('gone', !ok); if (ok) { n++; if (!reduce) r.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' }); }
+      });
+      $('#rcount').textContent = `${n} of ${D.risks.length} risks`;
+    };
+    $$('#f-resp button').forEach(b => b.addEventListener('click', () => { $$('#f-resp button').forEach(q => q.setAttribute('aria-pressed', q === b)); resp = b.dataset.v; apply(); }));
+    $$('#f-stat button').forEach(b => b.addEventListener('click', () => { $$('#f-stat button').forEach(q => q.setAttribute('aria-pressed', q === b)); stat = b.dataset.v; apply(); }));
+    $('#rcount').textContent = `${D.risks.length} of ${D.risks.length} risks`;
+    const quad = { '3-1': 'keep satisfied', '3-3': 'manage closely', '2-3': 'keep informed', '2-1': 'monitor', '1-2': 'keep informed' };
+    let h = '';
+    for (const inf of [3, 2, 1]) {
+      h += `<div class="ax y">${['', 'low', 'medium', 'high'][inf]} influence</div>`;
+      for (const int of [1, 2, 3]) h += `<div class="cell${inf === 3 && int === 3 ? ' hot' : ''}">${D.stake.filter(s => s.inf === inf && s.int === int).map(s => `<button class="sh" data-id="${s.id}">${s.name}</button>`).join('')}${quad[inf + '-' + int] ? `<span class="q">${quad[inf + '-' + int]}</span>` : ''}</div>`;
+    }
+    h += '<div></div><div class="ax">low interest</div><div class="ax">medium</div><div class="ax">high interest</div>';
+    $('#matrix').innerHTML = h;
+    $$('.sh').forEach(b => { const s = D.stake.find(x => x.id === b.dataset.id); bindTip(b, `<b>${esc(s.name)}</b><br>${s.strat}`); b.addEventListener('click', () => openDrawer({ kicker: `Stakeholder ${s.id}`, title: s.name, html: `<dl class="kv"><dt>Influence</dt><dd>${['', 'Low', 'Medium', 'High'][s.inf]}</dd><dt>Interest</dt><dd>${['', 'Low', 'Medium', 'High'][s.int]}</dd><dt>Strategy</dt><dd>${s.strat}</dd><dt>How we engage</dt><dd>${esc(s.how)}</dd></dl><p class="note">Full register and engagement log: 04_Stakeholders.pdf.</p>` })); });
+  }
+
+  /* ============ VAULT ============ */
+  function renderVault() {
+    $('#vault').innerHTML = D.pdfs.map((p, i) => `
+      <div class="card doc hover" style="--i:${i}">
+        <div class="thumb"><span class="n">${p.n}</span><img src="assets/thumbs/${p.file.replace('.pdf', '.webp')}" alt="First page of ${p.title}" loading="lazy" width="260" height="184"></div>
+        <div class="body"><h3>${p.title}</h3><p>${p.blurb}</p><span class="meta">${p.pages} page${p.pages > 1 ? 's' : ''} · ${p.kb} KB · PDF</span>
+          <div class="acts"><button class="btn sm" data-pdf="${i}">Preview</button><a class="btn sm primary" href="pdfs/${p.file}" download>Download</a></div></div></div>`).join('');
+    $$('[data-pdf]').forEach(b => b.addEventListener('click', () => {
+      const p = D.pdfs[+b.dataset.pdf];
+      openDrawer({ kicker: `Deliverable ${p.n} · ${p.pages} page${p.pages > 1 ? 's' : ''}`, title: p.title, wide: true, flush: true,
+        html: `<div style="display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--hairline)"><a class="btn sm" href="pdfs/${p.file}" target="_blank" rel="noopener">Open in new tab</a><a class="btn sm primary" href="pdfs/${p.file}" download>Download</a></div><iframe src="pdfs/${p.file}#view=FitH" title="${p.title} PDF"></iframe>` });
+    }));
+  }
+
+  const RENDER = { overview: renderOverview, schedule: renderSchedule, critical: renderCritical, team: renderTeam, risks: renderRisks, vault: renderVault };
+  show(location.hash.slice(1) || 'overview', false);
+  requestAnimationFrame(placeInd);
+  document.fonts && document.fonts.ready.then(placeInd);
+})();

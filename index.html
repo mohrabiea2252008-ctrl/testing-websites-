@@ -1,254 +1,192 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sa3ar — MS3106 Plan &amp; Execute case study</title>
-<meta name="description" content="Sa3ar ranks Egyptian stores by the true final price for the way you pay. The MS3106 Phase 2 plan, schedule, risks and contribution, traced to Git.">
-<meta name="theme-color" content="#f6f7f5">
-<link rel="preload" href="assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/jbmono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%234b7655'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/site.css">
-<script>try{var t=localStorage.getItem('sa3ar-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
+<title>Sa3ar — MS3106 Plan &amp; Execute</title>
+<meta name="description" content="Sa3ar ranks Egyptian stores by the true final price for the way you pay. MS3106 Phase 2: baseline, schedule, critical path, team and risks, traced to Git.">
+<meta name="theme-color" content="#010102">
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235e6ad2'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/app.css">
+<script>try{var t=localStorage.getItem('sa3ar-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-
-<nav class="nav" aria-label="Sections">
+<header class="bar">
   <div class="wrap">
-    <a class="brand" href="#top"><i aria-hidden="true"></i>Sa3ar <small lang="ar">سعر</small></a>
-    <ul>
-      <li><a href="#charter">Charter</a></li>
-      <li><a href="#schedule">Schedule</a></li>
-      <li><a href="#critical">Critical path</a></li>
-      <li><a href="#team">Team</a></li>
-      <li><a href="#risks">Risks</a></li>
-      <li><a href="#documents">Documents</a></li>
-    </ul>
-    <button class="iconbtn" id="theme" aria-label="Switch light or dark theme">
-      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
-      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
-    </button>
-  </div>
-</nav>
-
-<main id="main">
-<!-- ============ HERO ============ -->
-<header class="hero" id="top">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div>
-        <span class="meta" data-reveal>MS3106 Phase 2 · Plan &amp; Execute · status 4 Dec 2026</span>
-        <h1 class="h1" data-reveal style="--d:1">The listed price isn’t the price you&nbsp;pay.</h1>
-        <p class="lede" data-reveal style="--d:2">Sa3ar is a Flutter app that ranks Egyptian stores by the <strong>true final price</strong> for the way you pay: card, Fawry, InstaPay, Vodafone Cash or instalments. This page is our plan-and-execute record: the baseline, the schedule we slipped, the risks we hit, and who built what. All of it is traced to Git.</p>
-        <div class="btns" data-reveal style="--d:3">
-          <a class="btn primary magnetic" href="#documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>The 8 documents</a>
-          <a class="btn magnetic" href="https://github.com/mohrabiea2252008-ctrl/Sa3ar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>Repository</a>
-        </div>
-      </div>
-
-      <div class="phone-stage" data-reveal style="--d:2">
-        <div>
-          <div class="phone" id="phone" role="img" aria-label="Illustration of Sa3ar's compare screen: a top-up listed at EGP 325 costs EGP 340 after a card fee; Carry1st also costs 340 and is a verified seller.">
-            <div class="screen">
-              <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
-              <div class="scr-h"><b>PUBG Mobile · 660 UC</b><span>2 offers · paying by</span></div>
-              <div class="pills"><span class="pill on" data-pay="card">Card</span><span class="pill" data-pay="fawry">Fawry</span><span class="pill">InstaPay</span><span class="pill">Vodafone Cash</span></div>
-              <div class="offer">
-                <div class="top"><span class="store">Carry1st</span><span class="badge">Verified · best overall</span></div>
-                <div class="row"><span>Listed</span><span>EGP 340</span></div>
-                <div class="row"><span>Payment fee</span><span id="fee2">+0</span></div>
-                <div class="row total"><span>You pay</span><span>EGP <span id="tot2">340</span></span></div>
-              </div>
-              <div class="offer">
-                <div class="top"><span class="store">Online game store</span><span class="badge" style="background:transparent;border:1px solid rgba(110,127,114,.35);color:inherit">Marketplace</span></div>
-                <div class="row"><span>Listed</span><span class="was">EGP 325</span></div>
-                <div class="row fee"><span>Card fee</span><span id="fee1">+15</span></div>
-                <div class="row total"><span>You pay</span><span>EGP <span id="tot1">340</span></span></div>
-              </div>
-              <div style="height:14px"></div>
-            </div>
-          </div>
-          <p class="caption">Compare screen, drawn from the Phase 1 example (EGP 325 → 340).</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="kpis" data-reveal>
-      <div class="kpi"><b data-count="44">0</b><span>commits on GitHub, 28 Oct → 3 Dec</span></div>
-      <div class="kpi"><b data-count="5">0</b><span>contributors, each owning a folder</span></div>
-      <div class="kpi"><b data-count="81">0</b><span>automated tests in 6 files</span></div>
-      <div class="kpi"><b data-count="33">0</b><span>store sources incl. Amazon EG &amp; Noon EG</span></div>
-      <div class="kpi"><b data-count="54" data-suffix="d">0</b><span>planned critical path, 28 Oct → 20 Dec</span></div>
-      <div class="kpi"><b data-count="5" data-prefix="+" data-suffix="d">0</b><span>MVP slip; Week 12 still holds</span></div>
+    <a class="brand" href="#overview" data-go="overview"><span class="brand-mark"><i></i></span>Sa3ar <small lang="ar">سعر</small></a>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <span class="tab-ind" aria-hidden="true"></span>
+      <button class="tab" role="tab" data-view="overview" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" data-view="schedule" aria-selected="false">Schedule &amp; PERT</button>
+      <button class="tab" role="tab" data-view="critical" aria-selected="false">Critical Path &amp; Architecture</button>
+      <button class="tab" role="tab" data-view="team" aria-selected="false">Team &amp; Git</button>
+      <button class="tab" role="tab" data-view="risks" aria-selected="false">Risks &amp; SDLC</button>
+      <button class="tab" role="tab" data-view="vault" aria-selected="false">PDF Vault</button>
+    </nav>
+    <div class="bar-right">
+      <span class="status"><i></i>Status · 4 Dec 2026</span>
+      <button class="icon-btn" id="theme" aria-label="Switch light or dark theme" title="Theme (T)">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+      </button>
     </div>
   </div>
 </header>
 
-<!-- ============ CHARTER ============ -->
-<section id="charter">
+<main id="main">
+<!-- ================= OVERVIEW ================= -->
+<section class="view on" id="v-overview" data-view="overview" role="tabpanel" aria-label="Overview">
   <div class="wrap">
-    <div class="sec-head">
-      <div><span class="meta" data-reveal>Deliverable 1 · Project charter</span><h2 class="h2" data-reveal style="--d:1">What we agreed to build, signed on 12 November.</h2></div>
-      <p data-reveal style="--d:2">The charter turns the Phase 1 pitch into a baseline. Everything below is measured against it.</p>
-    </div>
-    <div class="charter">
-      <div data-reveal>
-        <p class="purpose">A top-up card listed at <span class="strike">EGP 325</span> costs EGP 340 once the card fee is added. Sa3ar shows that number before you pay.</p>
-        <div class="meta">Sponsor: MS3106 &amp; Mobile Programming tutors, EUE<br>Project manager: Mohamed Rabiea<br>Budget: 540 effort hours · 54 days</div>
-      </div>
-      <dl class="dl" data-reveal style="--d:1">
-        <div><dt>Objectives</dt><dd><ol>
-          <li>Ship a Flutter MVP that searches live Egyptian store prices and shows <span class="mono">final = base + fee + delivery − promo</span>, by M2 (6 Dec).</li>
-          <li>Meet every Mobile Programming rubric item: Supabase, Google API, AI, camera, GPS, dark mode.</li>
-          <li>Present plan vs actual in ten minutes at Week 12 (M3, 21 Dec).</li></ol></dd></div>
-        <div><dt>Scope</dt><dd><div class="scope">
-          <div><h4>In</h4>Live search incl. Amazon EG &amp; Noon EG · fee breakdown for 5 payment methods · verified-seller badge · alerts, watchlist &amp; price history · Google login + guest · Arabic/English · light/dark</div>
-          <div><h4>Out</h4>Buying inside the app · iOS release · WhatsApp premium alerts · server-side scrapers</div></div></dd></div>
-        <div><dt>Tech stack</dt><dd>
-          <div class="stack" id="stack"></div>
-          <div class="legend-line"><span><i class="dot"></i>In the app today</span><span><i class="dot hollow"></i>Scheduled 5–10 Dec (Sprint 4)</span></div></dd></div>
-        <div><dt>Success criteria</dt><dd><ol>
-          <li>Final price matches the store checkout within the tolerance agreed with the customer.</li>
-          <li>Cached results in under 1 s on mobile data; live refresh never freezes the UI.</li>
-          <li>Out-of-stock offers never appear as the best price.</li>
-          <li>All rubric features demonstrable live on an Android phone.</li>
-          <li>Our real customer runs the acceptance test and signs off.</li></ol></dd></div>
-        <div><dt>Milestones</dt><dd><span class="mono">M1</span> Phase 1 pitch approved, 12 Nov · <span class="mono">M2</span> MVP feature-complete, 6 Dec · <span class="mono">M3</span> Week 12 presentation, 21 Dec</dd></div>
-      </dl>
-    </div>
-  </div>
-</section>
-
-<!-- ============ SCHEDULE ============ -->
-<section id="schedule">
-  <div class="wrap">
-    <div class="sec-head">
-      <div><span class="meta" data-reveal>Deliverables 2 &amp; 5 · Gantt chart · PERT</span><h2 class="h2" data-reveal style="--d:1">The plan, and what it actually cost us in days.</h2></div>
-      <p data-reveal style="--d:2">Grey is the baseline from PERT estimates. Green is what happened, taken from commit dates. Hatched bars are the forecast from today. Hover any row for its evidence.</p>
-    </div>
-    <div class="frame" data-reveal>
-      <div class="toolbar">
-        <div class="seg" role="group" aria-label="Rows">
-          <button aria-pressed="true" data-g="all">All activities</button>
-          <button aria-pressed="false" data-g="crit">Critical path only</button>
-        </div>
-        <div class="seg" role="group" aria-label="Forecast">
-          <button aria-pressed="true" data-f="on">With forecast</button>
-          <button aria-pressed="false" data-f="off">Actual only</button>
-        </div>
-        <div class="legend">
-          <span><i class="sw" style="background:var(--planned)"></i>Planned</span>
-          <span><i class="sw" style="background:var(--green)"></i>Actual</span>
-          <span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--green) 0 2px,transparent 2px 5px);border:1px solid var(--green)"></i>Forecast</span>
-          <span><i class="sw" style="background:var(--crit);width:3px"></i>Critical</span>
+    <div class="hero">
+      <div class="stagger">
+        <span class="eyebrow" style="--i:0"><b>MS3106 Phase 2</b> · Plan &amp; Execute case study</span>
+        <h1 class="h-display grad-text" style="--i:1">The listed price isn’t the price you pay.</h1>
+        <p class="lede" style="--i:2">Sa3ar is a Flutter app that ranks Egyptian stores by the <strong>true final price</strong> for the way you pay. This is our plan-and-execute record: the baseline, the schedule we slipped, the risks we hit, and who built what. All of it is traced to Git.</p>
+        <div class="btns" style="--i:3">
+          <button class="btn primary" data-go="vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>Open the PDF vault</button>
+          <button class="btn" data-go="schedule">See the schedule</button>
+          <a class="btn" href="https://github.com/mohrabiea2252008-ctrl/Sa3ar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>Repository</a>
         </div>
       </div>
-      <div class="scrollx"><svg id="gantt" role="img" aria-label="Gantt chart of 14 activities, planned versus actual"></svg></div>
-      <div class="foot-stats">
-        <div><b>M1 · on time</b><span>Phase 1 pitch, 12 Nov</span></div>
-        <div><b>M2 · +5 days</b><span>MVP forecast 11 Dec, planned 6 Dec</span></div>
-        <div><b>M3 · on time</b><span>Week 12 forecast 21 Dec; buffer absorbs the slip</span></div>
+      <div class="device-wrap">
+        <div class="device" id="device">
+          <div class="screen">
+            <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
+            <div class="app-h"><span class="logo"></span><div><b>PUBG Mobile · 660 UC</b><span>Sa3ar · compare final price</span></div></div>
+            <div class="pm-label">Pay with</div>
+            <div class="pms" id="pms" role="group" aria-label="Payment method"></div>
+            <div class="quote">
+              <div class="top"><b>Online game store</b><span class="vbadge">Listed EGP 325</span></div>
+              <div class="ln"><span>Listed price</span><span>EGP 325.00</span></div>
+              <div class="ln fee" id="q-fee-row"><span id="q-fee-l">Card fee (+4.6%)</span><span id="q-fee">+15.00</span></div>
+              <div class="ln total"><span>You pay</span><span>EGP <span id="q-total">340.00</span></span></div>
+              <div class="delta-bar"><i id="q-base" style="width:95.6%"></i><b id="q-add" style="width:4.4%"></b></div>
+              <small id="q-note">Card adds EGP 15 on top of the listed price.</small>
+            </div>
+          </div>
+        </div>
+        <p class="device-cap">Tap a payment method · illustrative fee rates</p>
+      </div>
+    </div>
+
+    <div class="kpis stagger" id="kpis"></div>
+    <div class="bento stagger" id="charter"></div>
+  </div>
+</section>
+
+<!-- ================= SCHEDULE ================= -->
+<section class="view" id="v-schedule" data-view="schedule" role="tabpanel" aria-label="Schedule and PERT">
+  <div class="wrap">
+    <div class="view-head"><div><span class="eyebrow">Deliverables 2 &amp; 5 · Gantt + PERT</span><h2 class="h-view">The plan, and what it cost us in days.</h2></div>
+      <p>Grey is the PERT baseline. Indigo is what happened, from commit dates. Hatched is the forecast from today. <b style="color:var(--ink)">Click any bar</b> for its PERT maths, slippage and commits.</p></div>
+    <div class="panel">
+      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">gantt · 28 Oct → 21 Dec</span>
+        <div class="seg" id="g-filter"><button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="crit">Critical path</button></div>
+        <div class="seg" id="g-fc"><button aria-pressed="true" data-v="on">Forecast</button><button aria-pressed="false" data-v="off">Actual only</button></div>
+        <div class="legend"><span><i class="sw" style="background:var(--planned)"></i>Planned</span><span><i class="sw" style="background:var(--accent)"></i>Actual</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--accent) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--accent)"></i>Forecast</span><span><i class="sw" style="background:var(--critical);width:3px"></i>Critical</span></div>
+      </div>
+      <div class="scrollx"><svg id="gantt" role="img" aria-label="Gantt chart, planned versus actual"></svg></div>
+    </div>
+    <div class="bento" style="margin-top:var(--s-3)">
+      <div class="card c8" style="padding:0;overflow:hidden">
+        <div class="label" style="padding:16px 16px 0">PERT estimates (days) <span>click a row</span></div>
+        <div class="scrollx"><table class="table" id="pert"></table></div>
+      </div>
+      <div class="c4" style="display:grid;gap:var(--s-3);align-content:start">
+        <div class="card"><div class="label">Critical path</div><div class="math" id="cp-math" style="background:none;border:0;padding:0"></div></div>
+        <div class="card"><div class="label">Chance of finishing by</div><div class="prob" id="prob"></div></div>
+        <div class="card"><div class="label">Milestones</div><div class="ms" id="ms"></div></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============ CRITICAL PATH ============ -->
-<section id="critical">
+<!-- ================= CRITICAL PATH & ARCHITECTURE ================= -->
+<section class="view" id="v-critical" data-view="critical" role="tabpanel" aria-label="Critical path and architecture">
   <div class="wrap">
-    <div class="sec-head">
-      <div><span class="meta" data-reveal>Deliverable 3 · Activity-on-node network</span><h2 class="h2" data-reveal style="--d:1">Fifty-four days, and one path with no slack.</h2></div>
-      <p data-reveal style="--d:2">Durations are PERT expected times. Tap a node to trace what it depends on and what waits for it. Hover to see its optimistic, most-likely and pessimistic estimates.</p>
+    <div class="view-head"><div><span class="eyebrow">Deliverable 3 · Activity-on-node</span><h2 class="h-view">Fifty-four days, one path with no slack.</h2></div>
+      <p>Hover to trace an activity's chain. Click for the full forward and backward pass.</p></div>
+    <div class="panel">
+      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title" id="cp-title"></span>
+        <div class="legend"><span><i class="sw" style="background:var(--critical)"></i>Zero slack</span><span>ES · dur · EF / LS · slack · LF</span></div></div>
+      <div class="scrollx"><svg id="net" role="img" aria-label="Network diagram"></svg></div>
     </div>
-    <div class="frame" data-reveal>
-      <div class="toolbar">
-        <span class="meta">Critical path: <span id="cp" style="color:var(--ink)"></span></span>
-        <div class="legend"><span><i class="sw" style="background:var(--crit)"></i>Zero slack</span><span>Node: ES · duration · EF / LS · slack · LF</span></div>
-      </div>
-      <div class="scrollx"><svg id="net" role="img" aria-label="Network diagram with critical path highlighted"></svg></div>
-    </div>
-    <div class="pert" data-reveal>
-      <div class="formula">
-        <b>E</b> = (O + 4M + P) ÷ 6 &nbsp;·&nbsp; <b>σ</b> = (P − O) ÷ 6<br>
-        Critical path: <b>54 days</b> · variance <b id="cpvar"></b> · σ <b id="cpsd"></b> days<br>
-        <span style="color:var(--ink-3);font-size:14px;font-family:var(--sans)">Five of the fourteen activities ran past their pessimistic estimate in calendar days. The team worked in parallel bursts, so effort stayed near plan while dates stretched.</span>
-      </div>
-      <div class="prob">
-        <div><span>by 20 Dec</span><span class="bar"><i style="--v:.5"></i></span><span class="mono">50%</span></div>
-        <div><span>by 22 Dec</span><span class="bar"><i style="--v:.72"></i></span><span class="mono">72%</span></div>
-        <div><span>by 24 Dec</span><span class="bar"><i style="--v:.88"></i></span><span class="mono">88%</span></div>
-        <div><span>by 27 Dec</span><span class="bar"><i style="--v:.98"></i></span><span class="mono">98%</span></div>
-      </div>
+
+    <div class="view-head" style="margin-top:var(--s-8)"><div><span class="eyebrow">System architecture · from the import graph</span><h2 class="h-view">How the app is wired.</h2></div>
+      <p>Each box is a folder in <span class="mono">lib/</span>. Arrows follow real <span class="mono">import</span> lines. Hover a layer to light up what it depends on. Click it for files, owner and commit.</p></div>
+    <div class="panel">
+      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">lib/ · 26 Dart files · 10,453 lines</span>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Import (hover a layer)</span><span><i class="sw" style="background:var(--ink-4)"></i>External service</span></div></div>
+      <div class="scrollx"><svg id="arch" role="img" aria-label="Architecture diagram"></svg></div>
     </div>
   </div>
 </section>
 
-<!-- ============ TEAM ============ -->
-<section id="team">
+<!-- ================= TEAM ================= -->
+<section class="view" id="v-team" data-view="team" role="tabpanel" aria-label="Team and Git">
   <div class="wrap">
-    <div class="sec-head">
-      <div><span class="meta" data-reveal>Deliverable 8 · Contribution, from Git</span><h2 class="h2" data-reveal style="--d:1">Who built which part, by commit.</h2></div>
-      <p data-reveal style="--d:2">Pick a person to light up the folders they committed, or open a folder to see its files and owner. Every hash opens the commit on GitHub.</p>
+    <div class="view-head"><div><span class="eyebrow">Deliverable 8 · Contribution from Git</span><h2 class="h-view">Who built which part, by commit.</h2></div>
+      <p>The graph links each person to the folders their commits contain, then to the commits themselves. Hover a person, folder or hash to trace it. Click for details.</p></div>
+    <div class="panel">
+      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">mohrabiea2252008-ctrl/Sa3ar · main · 44 commits</span>
+        <div class="legend"><span>People</span><span>→</span><span>Folders</span><span>→</span><span>Commits</span></div></div>
+      <div class="scrollx"><svg id="graph" role="img" aria-label="Contributor graph"></svg></div>
     </div>
-    <div class="team">
-      <div class="frame" data-reveal><div class="toolbar"><span class="meta">mohrabiea2252008-ctrl/Sa3ar · main</span></div><div class="tree" id="tree"></div></div>
-      <div data-reveal style="--d:1"><div class="members" id="members"></div>
-        <p class="note">Lines added include files re-uploaded during two repo rebuilds, so they show activity, not final size (about 11,800 lines today). Folders and hashes are exactly what each commit contains.</p></div>
+    <div class="members stagger" id="members" style="margin-top:var(--s-3)"></div>
+    <div class="bento" style="margin-top:var(--s-3)">
+      <div class="card c7"><div class="label">Repository tree <span class="mono">lib/ + tests/</span></div><div class="tree" id="tree"></div></div>
+      <div class="card c5"><div class="label">Reading the numbers</div>
+        <p>Lines added include files re-uploaded during two repo rebuilds (18 Nov and 1 Dec). They show activity, not final size, which is about 11,800 lines today.</p>
+        <p style="margin-top:12px">Folders and hashes are exactly what each commit contains on GitHub. Every hash opens the commit.</p>
+        <div class="kv" style="margin-top:16px" id="git-kv"></div></div>
     </div>
   </div>
 </section>
 
-<!-- ============ SDLC + RISKS ============ -->
-<section id="risks">
+<!-- ================= RISKS & SDLC ================= -->
+<section class="view" id="v-risks" data-view="risks" role="tabpanel" aria-label="Risks and SDLC">
   <div class="wrap">
-    <div class="sec-head">
-      <div><span class="meta" data-reveal>Deliverables 7, 6 &amp; 4 · SDLC · risk log · stakeholders</span><h2 class="h2" data-reveal style="--d:1">Agile in short sprints, with the risks written down.</h2></div>
-      <p data-reveal style="--d:2">Store sites change without warning and the rubric added new requirements mid-way, so we delivered in increments that run on a phone. Four sprints are done; two are planned.</p>
+    <div class="view-head"><div><span class="eyebrow">Deliverable 7 · Agile / Scrum</span><h2 class="h-view">Short sprints, risks written down.</h2></div>
+      <p>Store sites change without warning and the rubric added requirements mid-way, so we shipped increments that run on a phone. Four sprints are done; two are planned.</p></div>
+    <div class="track"><i></i></div>
+    <div class="sprints stagger" id="sprints"></div>
+    <div class="filters">
+      <div class="seg" id="f-resp"><button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="Avoid">Avoid</button><button aria-pressed="false" data-v="Reduce">Reduce</button><button aria-pressed="false" data-v="Transfer">Transfer</button><button aria-pressed="false" data-v="Accept">Accept</button></div>
+      <div class="seg" id="f-stat"><button aria-pressed="true" data-v="all">Any status</button><button aria-pressed="false" data-v="open">Open</button><button aria-pressed="false" data-v="handled">Handled</button><button aria-pressed="false" data-v="happened">Happened</button></div>
+      <span class="count" id="rcount"></span>
     </div>
-    <div class="sprints" id="sprints" data-reveal><span class="prog" style="--w:58%"></span></div>
-
-    <div class="filters" data-reveal>
-      <div class="seg" role="group" aria-label="Response" id="f-resp">
-        <button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="Avoid">Avoid</button><button aria-pressed="false" data-v="Reduce">Reduce</button><button aria-pressed="false" data-v="Transfer">Transfer</button><button aria-pressed="false" data-v="Accept">Accept</button>
-      </div>
-      <div class="seg" role="group" aria-label="Status" id="f-stat">
-        <button aria-pressed="true" data-v="all">Any status</button><button aria-pressed="false" data-v="open">Open</button><button aria-pressed="false" data-v="handled">Handled</button><button aria-pressed="false" data-v="happened">Happened</button>
-      </div>
-      <span class="meta count" id="rcount"></span>
-    </div>
-    <div class="risks" id="risklist"></div>
-
-    <div class="matrix-wrap">
-      <div data-reveal><h3 class="h2" style="font-size:clamp(28px,3vw,38px)">Nine stakeholders, mapped by influence and interest.</h3>
-        <p style="color:var(--ink-2);margin-top:18px">Four sit in the top-right corner and get managed closely: both tutors, our real customer, and the team itself. Hover a name to see how we engage them.</p></div>
-      <div class="matrix" id="matrix" data-reveal style="--d:1"></div>
+    <div class="risks" id="risks"></div>
+    <div class="bento" style="margin-top:var(--s-8)">
+      <div class="c4"><span class="eyebrow">Deliverable 4 · Stakeholders</span><h2 class="h-view" style="font-size:32px">Nine stakeholders, by influence and interest.</h2>
+        <p style="color:var(--ink-3);margin-top:14px">Four sit in the top-right: both tutors, our real customer and the team itself. Click a name to see how we engage them.</p></div>
+      <div class="card c8"><div class="matrix" id="matrix"></div></div>
     </div>
   </div>
 </section>
 
-<!-- ============ DOCUMENTS ============ -->
-<section id="documents">
+<!-- ================= VAULT ================= -->
+<section class="view" id="v-vault" data-view="vault" role="tabpanel" aria-label="PDF vault">
   <div class="wrap">
-    <div class="sec-head">
-      <div><span class="meta" data-reveal>Download centre</span><h2 class="h2" data-reveal style="--d:1">The eight documents.</h2></div>
-      <p data-reveal style="--d:2">Each deliverable is its own print-ready PDF with page numbers. Open it in the browser or download it.</p>
-    </div>
-    <div class="docs" id="docs"></div>
+    <div class="view-head"><div><span class="eyebrow">Download centre</span><h2 class="h-view">The eight documents.</h2></div>
+      <p>Each deliverable is a standalone, print-ready PDF with page numbers. Preview it here or download it.</p></div>
+    <div class="vault stagger" id="vault"></div>
   </div>
 </section>
 </main>
 
-<footer class="site">
-  <div class="wrap">
-    <span>Sa3ar · Mohamed Rabiea, Mahmoud Hawk, Omar Afifi, Youssef Naser, Ahmed Shalkamy · EUE</span>
-    <span>Built from the Sa3ar Git history · status 4 Dec 2026 · <a href="https://github.com/mohrabiea2252008-ctrl/Sa3ar" target="_blank" rel="noopener">GitHub</a></span>
-  </div>
-</footer>
+<footer><div class="wrap"><span>Sa3ar · Mohamed Rabiea · Mahmoud Hawk · Omar Afifi · Youssef Naser · Ahmed Shalkamy · EUE</span><span>Built from the Sa3ar Git history · <a href="https://github.com/mohrabiea2252008-ctrl/Sa3ar" target="_blank" rel="noopener">GitHub</a> · press <span class="kbd">1</span>–<span class="kbd">6</span> to switch views</span></div></footer>
 
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" aria-hidden="true">
+  <div class="d-head"><div><div class="kicker" id="d-kicker"></div><h2 id="d-title"></h2></div>
+    <button class="icon-btn" id="d-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="d-body" id="d-body"></div>
+</aside>
 <div class="tip" id="tip" role="tooltip"></div>
+
 <script src="assets/data.js"></script>
-<script src="assets/site.js"></script>
+<script src="assets/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,70 @@
+/* Design tokens.
+   Dark  = getdesign.md "linear.app" DESIGN.md (export_tokens css-vars, prefix ln).
+   Light = getdesign.md "stripe" DESIGN.md (canvas, ink, hairline, indigo, ruby, elevation).
+   Components below read only the semantic --* roles, never raw hex. */
+@font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF,U+20A0-20CF,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jbmono.woff2) format("woff2");font-weight:100 800;font-display:swap}
+
+:root{
+  /* linear.app */
+  --ln-color-primary:#5e6ad2; --ln-color-primary-hover:#828fff; --ln-color-primary-focus:#5e69d1;
+  --ln-color-ink:#f7f8f8; --ln-color-ink-muted:#d0d6e0; --ln-color-ink-subtle:#8a8f98; --ln-color-ink-tertiary:#62666d;
+  --ln-color-canvas:#010102; --ln-color-surface-1:#0f1011; --ln-color-surface-2:#141516; --ln-color-surface-3:#18191a; --ln-color-surface-4:#191a1b;
+  --ln-color-hairline:#23252a; --ln-color-hairline-strong:#34343a; --ln-color-hairline-tertiary:#3e3e44;
+  --ln-color-semantic-success:#27a644;
+  /* stripe */
+  --st-color-primary:#533afd; --st-color-primary-deep:#4434d4; --st-color-primary-soft:#665efd; --st-color-subdued:#b9b9f9;
+  --st-color-ink:#0d253d; --st-color-ink-secondary:#273951; --st-color-ink-mute:#64748d;
+  --st-color-canvas:#ffffff; --st-color-canvas-soft:#f6f9fc; --st-color-hairline:#e3e8ee; --st-color-hairline-input:#a8c3de;
+  --st-color-ruby:#ea2261; --st-color-brand-dark:#1c1e54;
+  /* shared scale (both systems agree) */
+  --r-xs:4px; --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px; --r-xxl:24px; --r-pill:9999px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px; --s-9:96px;
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+
+/* ---- semantic roles: dark (Linear) ---- */
+:root,:root[data-theme="dark"]{
+  color-scheme:dark;
+  --canvas:var(--ln-color-canvas);
+  --surface-1:var(--ln-color-surface-1); --surface-2:var(--ln-color-surface-2); --surface-3:var(--ln-color-surface-3); --surface-4:var(--ln-color-surface-4);
+  --hairline:var(--ln-color-hairline); --hairline-strong:var(--ln-color-hairline-strong); --hairline-3:var(--ln-color-hairline-tertiary);
+  --ink:var(--ln-color-ink); --ink-2:var(--ln-color-ink-muted); --ink-3:var(--ln-color-ink-subtle); --ink-4:var(--ln-color-ink-tertiary);
+  --accent:var(--ln-color-primary); --accent-hover:var(--ln-color-primary-hover); --accent-ink:#aab1ff; --accent-soft:rgba(94,106,210,.14);
+  --on-accent:#ffffff;
+  --critical:#f0507e; --critical-soft:rgba(234,34,97,.14);
+  --success:var(--ln-color-semantic-success); --success-soft:rgba(39,166,68,.14);
+  --warn:#d99a2b;
+  --planned:var(--ln-color-hairline-tertiary);
+  --glass:rgba(8,9,10,.72);
+  --edge:inset 0 1px 0 rgba(255,255,255,.045);
+  --lift-1:var(--edge);
+  --lift-2:var(--edge),0 12px 32px -12px rgba(0,0,0,.7);
+  --lift-3:var(--edge),0 30px 80px -20px rgba(0,0,0,.85),0 0 0 1px var(--hairline-strong);
+  --scrim:rgba(0,0,0,.6);
+  --grid-line:rgba(255,255,255,.035);
+}
+/* ---- semantic roles: light (Stripe) ---- */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --canvas:var(--st-color-canvas-soft);
+  --surface-1:var(--st-color-canvas); --surface-2:#f9fbfd; --surface-3:#f1f5f9; --surface-4:#eaf0f6;
+  --hairline:var(--st-color-hairline); --hairline-strong:#d3dce6; --hairline-3:#c2ccd8;
+  --ink:var(--st-color-ink); --ink-2:var(--st-color-ink-secondary); --ink-3:var(--st-color-ink-mute); --ink-4:#8592a6;
+  --accent:var(--st-color-primary); --accent-hover:var(--st-color-primary-deep); --accent-ink:var(--st-color-primary-deep); --accent-soft:rgba(83,58,253,.09);
+  --on-accent:#ffffff;
+  --critical:var(--st-color-ruby); --critical-soft:rgba(234,34,97,.09);
+  --success:#13803a; --success-soft:rgba(19,128,58,.1);
+  --warn:#9b6829;
+  --planned:#cdd5df;
+  --glass:rgba(246,249,252,.74);
+  --edge:inset 0 1px 0 rgba(255,255,255,.9);
+  --lift-1:0 1px 3px rgba(0,55,112,.08);
+  --lift-2:0 8px 24px rgba(0,55,112,.08),0 2px 6px rgba(0,55,112,.04);
+  --lift-3:0 30px 70px -18px rgba(0,55,112,.25),0 2px 6px rgba(0,55,112,.05),0 0 0 1px var(--hairline);
+  --scrim:rgba(13,37,61,.32);
+  --grid-line:rgba(13,37,61,.045);
+}
