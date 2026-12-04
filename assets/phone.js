@@ -87,7 +87,7 @@
   function mountShowcase(host, order, { every = 3600, onChange } = {}) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     host.innerHTML = `<div class="p3d-persp"><div class="p3d-float"><div class="p3d${reduce ? ' static' : ''}">
-        <div class="f front"></div>
+        <div class="f front"><div class="glare-dyn"></div></div>
         <div class="f back"><div class="lens-block"><span class="lens l1"></span><span class="lens l2"></span><span class="lens l3"></span><span class="flash"></span></div><span class="mark"></span></div>
         <div class="f rail r-right"></div><div class="f rail r-left"></div><div class="f rail r-top"></div><div class="f rail r-bot"></div><span class="btn-side"></span>
       </div></div></div><div class="p3d-shadow"></div>`;

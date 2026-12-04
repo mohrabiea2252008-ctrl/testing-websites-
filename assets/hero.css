@@ -1,0 +1,103 @@
+/* ======================================================================
+   v5 layer: 3D phone back in the hero (visible on load), titanium craft,
+   aura, rotation-synced glare, spring payment pill, odometer digits,
+   volumetric beams, frosted glass levels. transform/opacity animations only.
+   ====================================================================== */
+
+/* ---------- volumetric light beams ---------- */
+.beam{position:absolute;left:-30vw;width:160vw;height:26vh;pointer-events:none;will-change:transform,opacity;border-radius:50%}
+.beam.b1{top:6vh;background:linear-gradient(90deg,transparent 10%,rgba(89,212,153,.10) 45%,rgba(89,212,153,.03) 60%,transparent 85%);transform:rotate(-16deg);animation:beam1 26s ease-in-out infinite alternate}
+.beam.b2{top:40vh;background:linear-gradient(90deg,transparent 15%,rgba(94,106,210,.12) 50%,rgba(94,106,210,.03) 65%,transparent 90%);transform:rotate(11deg);animation:beam2 31s ease-in-out infinite alternate}
+@keyframes beam1{to{transform:rotate(-12deg) translate3d(6vw,4vh,0);opacity:.6}}
+@keyframes beam2{to{transform:rotate(14deg) translate3d(-7vw,-3vh,0);opacity:.7}}
+:root[data-theme="light"] .beam{opacity:.5}
+.space.paused .beam{animation-play-state:paused}
+
+/* ---------- frosted glass levels ---------- */
+.card,.panel{backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:var(--lift-1),inset 0 1px 0 rgba(255,255,255,.06)}
+:root[data-theme="light"] .card,:root[data-theme="light"] .panel{box-shadow:var(--lift-1),inset 0 1px 0 rgba(255,255,255,.9)}
+.scrim{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.drawer{background:color-mix(in srgb,var(--glass-solid) 82%,transparent)}
+
+/* ---------- hero: phone + fee card share one stage ---------- */
+.hero{min-height:680px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-6)}
+.hero-stage{display:block!important;position:relative;height:680px}
+.hero-stage::before{display:none}
+.aura{position:absolute;right:-40px;top:20px;width:460px;height:560px;border-radius:50%;pointer-events:none;will-change:transform,opacity;
+  background:radial-gradient(closest-side,rgba(94,106,210,.34),rgba(89,212,153,.16) 52%,transparent 74%);animation:aura 8s ease-in-out infinite}
+:root[data-theme="light"] .aura{background:radial-gradient(closest-side,rgba(83,58,253,.16),rgba(89,212,153,.12) 52%,transparent 74%)}
+@keyframes aura{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:1}}
+.heroPhone{position:absolute;right:0;top:0;width:320px;height:620px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;z-index:1}
+.heroPhone:focus-visible{outline:none}
+.heroPhone:focus-visible .p3d .front{box-shadow:0 0 0 3px var(--accent)}
+.feecard-wrap{position:absolute!important;left:0!important;bottom:96px!important;width:340px;z-index:3}
+.sc-chips{position:absolute;left:0;right:0;bottom:30px;z-index:4;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;
+  -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.sc-chips::-webkit-scrollbar{display:none}
+.sc-chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--hairline);background:var(--glass-card);
+  color:var(--ink-3);font:500 12.5px var(--font);cursor:pointer;touch-action:manipulation;transition:color .25s,border-color .25s,background .25s}
+.sc-chip i{width:6px;height:6px;border-radius:50%;background:var(--ink-4);transition:transform .4s var(--ease)}
+.sc-chip.live i{background:var(--success)}.sc-chip.plan i{background:var(--warn)}
+.sc-chip[aria-selected="true"]{color:var(--ink);border-color:var(--hairline-strong);background:var(--surface-3)}
+.sc-chip[aria-selected="true"] i{transform:scale(1.5)}
+.sc-chip em{font:500 10.5px var(--mono);font-style:normal;color:var(--warn)}
+.stage-cap{position:absolute!important;left:0;right:0;bottom:0;text-align:left;margin:0}
+
+/* ---------- titanium phone craft ---------- */
+.p3d .rail{background:linear-gradient(90deg,#4d535b 0%,#c7ccd3 14%,#f3f5f8 26%,#8e959f 44%,#dfe3e8 60%,#767d87 78%,#3c4148 100%)}
+.p3d .r-top,.p3d .r-bot{background:linear-gradient(180deg,#4d535b,#eef1f5 35%,#8e959f 60%,#3c4148)}
+.p3d .front{overflow:hidden;background:linear-gradient(145deg,#3a3f47,#0b0c0f 55%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 0 0 2.5px #6c727b,inset 0 0 0 4px #0a0b0d}
+.p3d .front::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  background:linear-gradient(160deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,0) 14%,rgba(255,255,255,0) 86%,rgba(255,255,255,.25) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:2px}
+.p3d .glare-dyn{position:absolute;inset:-20% -60%;pointer-events:none;z-index:3;will-change:transform;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.16) 47%,rgba(255,255,255,.04) 53%,transparent 60%);
+  animation:glare 24s cubic-bezier(.45,.05,.35,1) infinite}
+@keyframes glare{0%{transform:translate3d(-34%,0,0)}40%{transform:translate3d(30%,0,0)}62%{transform:translate3d(-32%,0,0)}100%{transform:translate3d(-34%,0,0)}}
+.p3d.snap .glare-dyn{animation-play-state:paused}
+.p3d .back{background:radial-gradient(120% 80% at 30% 10%,#5d6670,#2a2f36 55%,#1a1d22);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.p3d .back .mark{background:#4b7655}
+.heroPhone .p3d-shadow{bottom:-6px}
+.paused .p3d,.paused .p3d-float,.paused .p3d-shadow,.paused .glare-dyn,.paused .aura{animation-play-state:paused!important}
+
+/* ---------- spring payment pill + odometer ---------- */
+.feecard .pms{position:relative}
+.pm-ind{position:absolute;left:0;top:0;border-radius:999px;background:var(--ink);pointer-events:none;z-index:0;will-change:transform}
+.feecard .pm{position:relative;z-index:1;background:transparent!important;transition:color .3s}
+.feecard .pm[aria-pressed="true"]{color:var(--canvas)!important;border-color:transparent!important}
+.feecard .pm:not([aria-pressed="true"]){border:1px solid var(--hairline)}
+.odo{display:inline-flex;align-items:baseline;font-variant-numeric:tabular-nums}
+.odo .d{display:inline-block;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:bottom}
+.odo .d>span{display:block;will-change:transform;transition:transform .9s cubic-bezier(.22,1.15,.36,1)}
+.odo .d>span>i{display:block;font-style:normal;font-weight:inherit;height:1.2em;margin:0}
+.odo .s{display:inline-block}
+.odo .d,.odo .s{font-size:inherit!important;color:inherit!important;margin:0!important;display:inline-block!important}
+.odo .d>span{display:block!important;font-size:inherit!important;color:inherit!important;margin:0!important;line-height:inherit!important}
+.kpi b.odo .d{height:1.05em;line-height:1.05em}.kpi b.odo .d>span>i{height:1.05em}
+
+/* ---------- phones ---------- */
+@media (max-width:1020px) and (min-width:769px){.hero{grid-template-columns:minmax(0,1fr)}.hero-stage{max-width:620px;margin:0 auto;width:100%}}
+@media (max-width:768px){
+  .card,.panel{backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;background:rgba(12,16,28,.86)!important}
+  :root[data-theme="light"] .card,:root[data-theme="light"] .panel{background:rgba(255,255,255,.9)!important}
+  .card::before,.card::after,.panel::before,.panel::after{display:none}
+  .feecard{backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+  .scrim{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .beam.b2{display:none}
+  .hero{min-height:0;grid-template-columns:minmax(0,1fr)!important;gap:var(--s-4)}
+  .hero>*{min-width:0}
+  .hero-stage{height:auto;padding-bottom:0}
+  .aura{left:50%;right:auto;top:0;width:340px;height:440px;margin-left:-170px}
+  .heroPhone{position:relative;right:auto;width:100%;height:470px;margin:0 auto}
+  .heroPhone .p3d-persp{transform:scale(.76);transform-origin:50% 42%}
+  .heroPhone .p3d-shadow{bottom:46px}
+  .feecard-wrap{position:relative!important;left:auto!important;bottom:auto!important;width:100%;margin-top:-118px!important}
+  .sc-chips{position:relative;bottom:auto;margin-top:14px}
+  .sc-chip{min-height:44px;padding:0 14px}
+  .stage-cap{position:static!important;text-align:center;margin-top:10px}
+}
+@media (prefers-reduced-motion:reduce){.beam,.aura,.glare-dyn{animation:none!important}}
+.odo{align-items:flex-end}
+.odo .s{line-height:1.2em!important;height:1.2em;vertical-align:bottom}
+.kpi b.odo .s{line-height:1.05em!important;height:1.05em}

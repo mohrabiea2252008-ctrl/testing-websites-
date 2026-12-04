@@ -134,7 +134,26 @@
   });
 
   /* ============ counters ============ */
+  // odometer: every digit is a 0-9 column that rolls with transform only
+  function odoSet(el, text) {
+    if (!el._odo) { el._odo = true; el.innerHTML = ''; el.classList.add('odo'); }
+    const chars = [...text];
+    while (el.children.length > chars.length) el.removeChild(el.firstChild);
+    while (el.children.length < chars.length) el.insertBefore(document.createElement('span'), el.firstChild);
+    chars.forEach((c, i) => {
+      const slot = el.children[i];
+      if (/\d/.test(c)) {
+        if (!slot.classList.contains('d')) { slot.className = 'd'; slot.innerHTML = '<span>' + [...'0123456789'].map(n => `<i>${n}</i>`).join('') + '</span>'; slot.firstChild.style.transform = 'translate3d(0,0,0)'; void slot.offsetWidth; }
+        slot.firstChild.style.transitionDelay = (reduce ? 0 : (chars.length - i) * 40) + 'ms';
+        slot.firstChild.style.transform = `translate3d(0,-${+c * 10}%,0)`;
+      } else { slot.className = 's'; slot.textContent = c; }
+    });
+  }
+  window.__odoSet = odoSet;
   function runCounters() {
+    $$('[data-count]').forEach(n => { const v = (n.dataset.prefix || '') + n.dataset.count + (n.dataset.suffix || ''); odoSet(n, v.replace(/\d/g, '0')); requestAnimationFrame(() => requestAnimationFrame(() => odoSet(n, v))); });
+  }
+  function _oldCounters() {
     $$('[data-count]').forEach(n => {
       const to = +n.dataset.count, pre = n.dataset.prefix || '', suf = n.dataset.suffix || '';
       if (reduce) { n.textContent = pre + to + suf; return; }
@@ -151,7 +170,7 @@
     { k: 'vodafone', n: 'Vodafone Cash', r: 1.5 }, { k: 'inst', n: 'Installments', r: 5 }];
   const LISTED = 325;
   let shownTotal = 340;
-  $('#pms').innerHTML = PAY.map((p, i) => `<button class="pm" data-k="${p.k}" aria-pressed="${i === 0}">${p.n}<em>${p.r ? '+' + p.r + '%' : '0%'}</em></button>`).join('');
+  $('#pms').innerHTML = '<span class="pm-ind" aria-hidden="true"></span>' + PAY.map((p, i) => `<button class="pm" data-k="${p.k}" aria-pressed="${i === 0}">${p.n}<em>${p.r ? '+' + p.r + '%' : '0%'}</em></button>`).join('');
   const price = p => {
     const fee = Math.round(LISTED * p.r / 100 * 2) / 2; // same 0.5-EGP rounding as payFee()
     const total = LISTED + fee;
@@ -161,14 +180,18 @@
     $('#q-fee-row').classList.toggle('zero', fee === 0);
     $('#q-add').style.setProperty('--fee', (fee / total).toFixed(4));
     $('#q-note').textContent = fee ? `${p.n} adds EGP ${fee % 1 ? fee.toFixed(2) : fee} on top of the listed price.` : 'No fee: you pay exactly the listed price.';
-    const from = shownTotal, n = $('#q-total'), t0 = performance.now();
     shownTotal = total;
-    if (reduce) { n.textContent = total.toFixed(2); return; }
-    const step = t => { const k = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - k, 3); n.textContent = (from + (total - from) * e).toFixed(2); if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
+    odoSet($('#q-total'), total.toFixed(2));
+    // spring pill glides to the chosen method
+    const b = $(`.pm[data-k="${p.k}"]`), pi = $('.pm-ind');
+    if (b && pi) { pi.style.width = b.offsetWidth + 'px'; pi.style.height = b.offsetHeight + 'px';
+      if (G && !reduce && pi.dataset.ready) G.to(pi, { x: b.offsetLeft, y: b.offsetTop, duration: .8, ease: 'elastic.out(1, 0.6)', overwrite: true });
+      else { if (G) G.set(pi, { x: b.offsetLeft, y: b.offsetTop }); else pi.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop}px)`; pi.dataset.ready = 1; } }
   };
   $('#pms').addEventListener('click', e => { const b = e.target.closest('.pm'); if (b) price(PAY.find(p => p.k === b.dataset.k)); });
   price(PAY[0]);
+  addEventListener('resize', () => price(PAY.find(p => $(`.pm[data-k="${p.k}"]`).getAttribute('aria-pressed') === 'true')));
+  document.fonts && document.fonts.ready.then(() => price(PAY.find(p => $(`.pm[data-k="${p.k}"]`).getAttribute('aria-pressed') === 'true')));
   // foreground fee card: 3D tilt physics follows the pointer
   const fc = $('#feecard');
   if (!reduce && FINE) {
@@ -177,28 +200,26 @@
       fc.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg'); fc.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg'); });
     zone.addEventListener('mouseleave', () => { fc.style.setProperty('--ry', '0deg'); fc.style.setProperty('--rx', '0deg'); });
   }
-  // showcase stage: the 3D phone gets its own centerpiece; it pauses whenever it is off-screen or the view changes
-  const SC = [['search', 'Store scraper', 'Live'], ['fees', 'Fee engine', 'Live'], ['deal', 'Deal radar', 'AI planned'], ['scan', 'Camera / GPS', 'Planned'], ['builder', 'PC Builder', 'Live']];
-  $('#sc-list').innerHTML = SC.map(([k, n, t], i) => `<button class="sc-item" role="tab" data-k="${k}" aria-selected="${i === 0}"><span class="bar"><i></i></span><span class="ix">0${i + 1}</span>${n}<span class="pill tag ${t === 'Live' ? 'status-live' : t === 'Planned' ? 'status-plan' : 'status-mixed'}">${t}</span></button>`).join('');
-  const showcase = $('#showcase'), space = $('.space');
+  // hero 3D phone: spins beside the fee card from first paint; only stops while you are on another view or the browser tab is hidden
+  const SC = [['search', 'Store Price Scraper', 'live'], ['fees', 'Checkout Fee Calculator', 'live'], ['deal', 'AI Deal Radar', 'plan', 'AI planned'], ['scan', 'Camera & GPS Local Deals', 'plan', 'planned'], ['builder', 'PC Builder', 'live']];
+  $('#sc-list').innerHTML = SC.map(([k, n, st, tag], i) => `<button class="sc-chip ${st}" role="tab" data-k="${k}" aria-selected="${i === 0}"><i></i>${n}${tag ? ` <em>${tag}</em>` : ''}</button>`).join('');
+  const stageEl = $('.hero-stage'), space = $('.space');
   const phone = window.Sa3arPhone.mountShowcase($('#showphone'), SC.map(x => x[0]), {
-    every: 3600,
-    onChange: k => $$('.sc-item').forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-selected', on); if (on) { const i = $('.bar i', b); i.style.animation = 'none'; void i.offsetWidth; i.style.animation = ''; } })
+    every: 3400,
+    onChange: k => $$('.sc-chip').forEach(b => b.setAttribute('aria-selected', b.dataset.k === k))
   });
-  $$('.sc-item').forEach(b => b.addEventListener('click', () => phone.snap(b.dataset.k)));
+  $$('.sc-chip').forEach(b => b.addEventListener('click', () => phone.snap(b.dataset.k)));
   const sp = $('#showphone');
   sp.addEventListener('click', () => phone.snap()); sp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); phone.snap(); } });
-  if (FINE) sp.addEventListener('mouseenter', () => phone.snap());
-  let scVisible = false, heroVisible = true;
+  let heroVisible = true;
   const syncMotion = () => {
-    const on = current === 'overview';
-    const runPhone = on && scVisible && !document.hidden;
-    showcase.classList.toggle('paused', !runPhone);
-    runPhone ? phone.resume() : phone.pause();
-    space.classList.toggle('paused', !on || document.hidden || (MOBILE() && !heroVisible && !scVisible));
+    const run = current === 'overview' && !document.hidden && (heroVisible || !MOBILE());
+    stageEl.classList.toggle('paused', !run);
+    run ? phone.resume() : phone.pause();
+    space.classList.toggle('paused', current !== 'overview' && MOBILE() || document.hidden);
   };
-  new IntersectionObserver(es => es.forEach(e => { scVisible = e.isIntersecting; syncMotion(); }), { rootMargin: '80px 0px' }).observe(showcase);
-  new IntersectionObserver(es => es.forEach(e => { heroVisible = e.isIntersecting; syncMotion(); })).observe($('.hero'));
+  phone.resume();                                                         // alive on load
+  new IntersectionObserver(es => es.forEach(e => { heroVisible = e.isIntersecting; syncMotion(); }), { rootMargin: '120px 0px' }).observe(stageEl);
   document.addEventListener('visibilitychange', syncMotion);
   viewHooks.push(syncMotion);
 

@@ -12,10 +12,11 @@
 <link rel="stylesheet" href="assets/app.css">
 <link rel="stylesheet" href="assets/scene.css">
 <link rel="stylesheet" href="assets/mobile.css">
+<link rel="stylesheet" href="assets/hero.css">
 <script>try{var t=localStorage.getItem('sa3ar-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
 </head>
 <body>
-<div class="space" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="plane"><i></i></div><div class="horizon"></div><div class="grain"></div></div>
+<div class="space" aria-hidden="true"><div class="beam b1"></div><div class="beam b2"></div><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="plane"><i></i></div><div class="horizon"></div><div class="grain"></div></div>
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="#overview" data-go="overview"><span class="brand-mark"><i></i></span>Sa3ar <small lang="ar">سعر</small></a>
@@ -66,6 +67,8 @@
         </div>
       </div>
       <div class="hero-stage">
+        <div class="aura" aria-hidden="true"></div>
+        <div class="heroPhone" id="showphone" role="button" tabindex="0" aria-label="Sa3ar app on a 3D phone. Tap to turn it toward you"></div>
         <div class="feecard-wrap"><div class="feecard magnet-tilt" id="feecard">
           <div class="fc-head"><span class="logo"></span><div><b>PUBG Mobile · 660 UC</b><span>Sa3ar · compare final price</span></div></div>
           <div class="pm-label" style="color:var(--ink-3);opacity:1">Pay with</div>
@@ -79,25 +82,14 @@
             <small id="q-note" style="color:var(--ink-3);opacity:1">Card adds EGP 15 on top of the listed price.</small>
           </div>
         </div></div>
-        <p class="stage-cap">Tap a payment method · illustrative fee rates</p>
+        <div class="sc-chips" id="sc-list" role="tablist" aria-label="App screens on the 3D phone"></div>
+        <p class="stage-cap">Phone: real app palette, sample prices · Card: tap a method, illustrative fee rates</p>
       </div>
     </div>
 
     <div class="kpis stagger" id="kpis"></div>
 
-    <section class="showcase" id="showcase" aria-label="Sa3ar app showcase">
-      <div class="sc-copy">
-        <span class="eyebrow"><b>App showcase</b> · five screens, one phone</span>
-        <h2 class="h-view">The app, turning in your hand.</h2>
-        <p>The phone cycles through Sa3ar’s main screens. Tap a screen name, or tap the phone, and it turns to face you.</p>
-        <div class="sc-list" id="sc-list" role="tablist" aria-label="App screens"></div>
-        <p class="sc-note">Screens use the app’s real palette and labels with sample prices. Amber items are planned for Sprint 4.</p>
-      </div>
-      <div class="sc-stage" id="sc-stage">
-        <div class="sc-halo" aria-hidden="true"></div>
-        <div class="showphone" id="showphone" role="button" tabindex="0" aria-label="Turn the phone to face you"></div>
-      </div>
-    </section>
+
     <div class="bento stagger" id="charter"></div>
   </div>
 </section>
