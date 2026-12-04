@@ -21,6 +21,8 @@
   /* raycast.app (getdesign export_tokens, prefix rc) */
   --rc-color-accent-blue:#57c1ff; --rc-color-accent-green:#59d499; --rc-color-accent-yellow:#ffc533;
   --rc-color-hairline-soft:rgba(255,255,255,.08); --rc-color-hairline-strong:rgba(255,255,255,.16);
+  /* apple (getdesign export_tokens, prefix ap): showcase stage */
+  --ap-color-primary-on-dark:#2997ff; --ap-color-surface-tile-1:#272729; --ap-color-canvas-parchment:#f5f5f7; --ap-radius-lg:18px;
   /* shared scale (both systems agree) */
   --r-xs:4px; --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px; --r-xxl:24px; --r-pill:9999px;
   --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px; --s-9:96px;
@@ -32,8 +34,8 @@
 /* ---- semantic roles: dark (Linear) ---- */
 :root,:root[data-theme="dark"]{
   color-scheme:dark;
-  --canvas:#05070b;
-  --glass-card:rgba(10,13,19,.66); --glass-solid:#0a0d13;
+  --canvas:#05070e;
+  --glass-card:rgba(12,16,28,.70); --glass-solid:#0c101c; --glass-mobile:rgba(12,16,28,.94);
   --orb-a:rgba(89,212,153,.20); --orb-b:rgba(87,193,255,.16); --orb-c:rgba(255,197,51,.11);
   --plane-line:rgba(140,170,255,.10); --spot:rgba(255,255,255,.10); --spot-border:rgba(160,175,255,.55);
   --surface-1:var(--ln-color-surface-1); --surface-2:var(--ln-color-surface-2); --surface-3:var(--ln-color-surface-3); --surface-4:var(--ln-color-surface-4);
@@ -57,7 +59,7 @@
 :root[data-theme="light"]{
   color-scheme:light;
   --canvas:var(--st-color-canvas-soft);
-  --glass-card:rgba(255,255,255,.72); --glass-solid:#ffffff;
+  --glass-card:rgba(255,255,255,.72); --glass-solid:#ffffff; --glass-mobile:rgba(255,255,255,.96);
   --orb-a:rgba(89,212,153,.16); --orb-b:rgba(87,193,255,.16); --orb-c:rgba(255,197,51,.14);
   --plane-line:rgba(13,37,61,.07); --spot:rgba(83,58,253,.06); --spot-border:rgba(83,58,253,.45);
   --surface-1:var(--st-color-canvas); --surface-2:#f9fbfd; --surface-3:#f1f5f9; --surface-4:#eaf0f6;

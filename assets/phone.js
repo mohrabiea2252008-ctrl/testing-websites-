@@ -83,23 +83,41 @@
     });
   }
 
-  /* background 3D phone: true box model, spins and cycles screens */
-  function mountBackground(host, order, every = 3600) {
+  /* showcase 3D phone: true box model; spins, floats, cycles screens; can pause and turn to face the viewer */
+  function mountShowcase(host, order, { every = 3600, onChange } = {}) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     host.innerHTML = `<div class="p3d-persp"><div class="p3d-float"><div class="p3d${reduce ? ' static' : ''}">
         <div class="f front"></div>
         <div class="f back"><div class="lens-block"><span class="lens l1"></span><span class="lens l2"></span><span class="lens l3"></span><span class="flash"></span></div><span class="mark"></span></div>
         <div class="f rail r-right"></div><div class="f rail r-left"></div><div class="f rail r-top"></div><div class="f rail r-bot"></div><span class="btn-side"></span>
       </div></div></div><div class="p3d-shadow"></div>`;
-    const dark = document.documentElement.dataset.theme === 'dark';
-    const scr = screenEl(order, { dark });
+    const scr = screenEl(order, { dark: document.documentElement.dataset.theme === 'dark' });
+    const body = host.querySelector('.p3d');
     host.querySelector('.front').appendChild(scr);
     typeIn(scr.querySelector('.scr.on'));
-    let i = 0;
-    if (!reduce) setInterval(() => { if (document.hidden) return; i = (i + 1) % order.length; go(scr, order[i]); }, every);
+    let i = 0, timer = null, running = false, snapTimer = null;
+    const set = k => { i = order.indexOf(k); go(scr, k); onChange && onChange(k, i); };
+    const tick = () => { if (!document.hidden) set(order[(i + 1) % order.length]); };
+    const resume = () => { if (running || reduce) return; running = true; clearInterval(timer); timer = setInterval(tick, every); };
+    const pause = () => { running = false; clearInterval(timer); };
+    const snap = k => {
+      if (k) set(k);
+      if (!body.classList.contains('snap')) {
+        const m = getComputedStyle(body).transform;          // freeze the spin where it is
+        body.style.transform = m === 'none' ? '' : m;
+        body.classList.add('snap'); void body.offsetWidth;
+        body.style.transform = 'rotateY(-6deg)';               // then turn to face the viewer
+      }
+      pause(); clearTimeout(snapTimer);
+      snapTimer = setTimeout(() => {                           // after a while, ease back into the orbit
+        body.style.transform = 'rotateY(-30deg)';
+        setTimeout(() => { body.classList.remove('snap'); body.style.transform = ''; resume(); }, 1000);
+      }, 7000);
+    };
     new MutationObserver(() => scr.classList.toggle('dark', document.documentElement.dataset.theme === 'dark'))
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    return scr;
+    onChange && onChange(order[0], 0);
+    return { pause, resume, snap, set, get running() { return running; } };
   }
 
   /* foreground guidance phone */
@@ -111,5 +129,5 @@
     return scr;
   }
 
-  window.Sa3arPhone = { mountBackground, mountGuide, go };
+  window.Sa3arPhone = { mountShowcase, mountGuide, go };
 })();

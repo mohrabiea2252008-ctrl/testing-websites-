@@ -61,37 +61,61 @@
   const G = window.gsap || null;
   if (G && !reduce) document.documentElement.classList.add('gsap');
   const tabs = $$('.tab'), ind = $('.tab-ind');
+  const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;   // desktop-only effects
+  const MOBILE = () => innerWidth <= 768;
+  const EASE = 'cubic-bezier(.22,1,.36,1)';
+  const dockBtns = $$('#dock button'), dockInd = $('.dock-ind');
   const placeInd = () => {
-    const t = tabs.find(x => x.getAttribute('aria-selected') === 'true'); if (!t) return;
-    if (G && !reduce && ind.dataset.ready) G.to(ind, { x: t.offsetLeft, width: t.offsetWidth, duration: .95, ease: 'elastic.out(1, 0.62)', overwrite: true });
-    else if (G) { G.set(ind, { x: t.offsetLeft, width: t.offsetWidth }); ind.dataset.ready = 1; }
-    else { ind.style.width = t.offsetWidth + 'px'; ind.style.transform = `translateX(${t.offsetLeft}px)`; }
+    const t = tabs.find(x => x.getAttribute('aria-selected') === 'true');
+    if (t && t.offsetWidth) {
+      ind.style.width = t.offsetWidth + 'px';                               // width snaps; only transform animates
+      if (G && !reduce && ind.dataset.ready) G.to(ind, { x: t.offsetLeft, duration: .9, ease: 'elastic.out(1, 0.62)', overwrite: true });
+      else { if (G) G.set(ind, { x: t.offsetLeft }); else ind.style.transform = `translateX(${t.offsetLeft}px)`; ind.dataset.ready = 1; }
+    }
+    const d = dockBtns.find(x => x.getAttribute('aria-current') === 'true');
+    if (d && d.offsetWidth) { dockInd.style.width = d.offsetWidth + 'px'; dockInd.style.transform = `translate3d(${d.offsetLeft}px,0,0)`; }
   };
   const rendered = {};
+  const viewHooks = [];
   let current = null;
-  const show = (v, push = true) => {
+  const show = (v, push = true, dir = 0) => {
     if (!VIEWS.includes(v)) v = 'overview';
     if (v === current) return;
-    current = v;
+    const from = current; current = v;
+    if (!dir && from) dir = VIEWS.indexOf(v) > VIEWS.indexOf(from) ? 1 : -1;
     tabs.forEach(t => { const on = t.dataset.view === v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+    dockBtns.forEach(b => b.setAttribute('aria-current', b.dataset.view === v));
     const prev = $('.view.on'), next = $(`.view[data-view="${v}"]`);
-    const enter = () => {
-      $$('.view').forEach(s => s.classList.toggle('on', s === next));
-      if (G && !reduce) {
-        G.fromTo(next, { opacity: 0, y: 14, scale: .992, filter: 'blur(4px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: .8, ease: 'expo.out', clearProps: 'transform,filter' });
-        const kids = $$('.stagger>*, .bento>*, .panel, .view-head', next);
-        G.fromTo(kids, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .75, ease: 'expo.out', stagger: .035, delay: .05, clearProps: 'transform' });
-      }
-    };
-    if (G && !reduce && prev && prev !== next) G.to(prev, { opacity: 0, y: -8, filter: 'blur(4px)', duration: .2, ease: 'power2.in', onComplete: () => { G.set(prev, { clearProps: 'all' }); enter(); } });
-    else enter();
-    placeInd();
-    const t = tabs.find(x => x.dataset.view === v); t && t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    // only the active view is ever displayed; heavy SVGs are built the first time a view opens
+    $$('.view').forEach(s => s.classList.toggle('on', s === next));
     if (!rendered[v]) { rendered[v] = true; (RENDER[v] || (() => {}))(); }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (!reduce && from && next.animate) {
+      const dx = MOBILE() ? 18 * dir : 0;
+      next.animate([{ opacity: 0, transform: `translate3d(${dx}px,14px,0) scale(.992)` }, { opacity: 1, transform: 'none' }], { duration: 560, easing: EASE });
+      const kids = $$('.stagger>*, .bento>*, .panel, .view-head, .showcase', next).slice(0, 14);
+      kids.forEach((k, i) => k.animate([{ opacity: 0, transform: 'translate3d(0,16px,0)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 40 + i * 28, easing: EASE, fill: 'backwards' }));
+    }
+    placeInd();
     if (v === 'overview') runCounters();
+    viewHooks.forEach(h => h(v, from));
     if (push) history.replaceState(null, '', '#' + v);
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   };
+  dockBtns.forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+  // swipe left / right between views on touch screens (not while panning a chart or reading a drawer)
+  (() => {
+    let x0 = 0, y0 = 0, t0 = 0, ok = false;
+    const main = $('#main');
+    main.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
+      ok = e.touches.length === 1 && !e.target.closest('.pan, .scrollx, .pms, .sc-list, .seg, .filters, input') && !drawer.classList.contains('on'); }, { passive: true });
+    main.addEventListener('touchend', e => {
+      if (!ok) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Date.now() - t0 < 600 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+        const i = VIEWS.indexOf(current) + (dx < 0 ? 1 : -1);
+        if (i >= 0 && i < VIEWS.length) show(VIEWS[i], true, dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  })();
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => show(t.dataset.view));
     t.addEventListener('keydown', e => {
@@ -135,7 +159,7 @@
     $('#q-fee-l').textContent = p.r ? `${p.n} fee (+${p.r}%)` : `${p.n} fee`;
     $('#q-fee').textContent = '+' + fee.toFixed(2);
     $('#q-fee-row').classList.toggle('zero', fee === 0);
-    $('#q-base').style.width = (LISTED / total * 100) + '%'; $('#q-add').style.width = (fee / total * 100) + '%';
+    $('#q-add').style.setProperty('--fee', (fee / total).toFixed(4));
     $('#q-note').textContent = fee ? `${p.n} adds EGP ${fee % 1 ? fee.toFixed(2) : fee} on top of the listed price.` : 'No fee: you pay exactly the listed price.';
     const from = shownTotal, n = $('#q-total'), t0 = performance.now();
     shownTotal = total;
@@ -147,15 +171,36 @@
   price(PAY[0]);
   // foreground fee card: 3D tilt physics follows the pointer
   const fc = $('#feecard');
-  if (!reduce && matchMedia('(pointer:fine)').matches) {
+  if (!reduce && FINE) {
     const zone = $('.hero-stage');
     zone.addEventListener('mousemove', e => { const r = fc.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
       fc.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg'); fc.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg'); });
     zone.addEventListener('mouseleave', () => { fc.style.setProperty('--ry', '0deg'); fc.style.setProperty('--rx', '0deg'); });
   }
-  // background 3D phone: spins, floats and cycles live Sa3ar screens
-  window.Sa3arPhone.mountBackground($('#bgphone'), ['search', 'fees', 'deal', 'builder', 'scan']);
-  if (!reduce) addEventListener('scroll', () => { if (current === 'overview') $('#bgphone').style.setProperty('--para', (Math.min(scrollY, 800) * -0.18).toFixed(1) + 'px'); }, { passive: true });
+  // showcase stage: the 3D phone gets its own centerpiece; it pauses whenever it is off-screen or the view changes
+  const SC = [['search', 'Store scraper', 'Live'], ['fees', 'Fee engine', 'Live'], ['deal', 'Deal radar', 'AI planned'], ['scan', 'Camera / GPS', 'Planned'], ['builder', 'PC Builder', 'Live']];
+  $('#sc-list').innerHTML = SC.map(([k, n, t], i) => `<button class="sc-item" role="tab" data-k="${k}" aria-selected="${i === 0}"><span class="bar"><i></i></span><span class="ix">0${i + 1}</span>${n}<span class="pill tag ${t === 'Live' ? 'status-live' : t === 'Planned' ? 'status-plan' : 'status-mixed'}">${t}</span></button>`).join('');
+  const showcase = $('#showcase'), space = $('.space');
+  const phone = window.Sa3arPhone.mountShowcase($('#showphone'), SC.map(x => x[0]), {
+    every: 3600,
+    onChange: k => $$('.sc-item').forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-selected', on); if (on) { const i = $('.bar i', b); i.style.animation = 'none'; void i.offsetWidth; i.style.animation = ''; } })
+  });
+  $$('.sc-item').forEach(b => b.addEventListener('click', () => phone.snap(b.dataset.k)));
+  const sp = $('#showphone');
+  sp.addEventListener('click', () => phone.snap()); sp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); phone.snap(); } });
+  if (FINE) sp.addEventListener('mouseenter', () => phone.snap());
+  let scVisible = false, heroVisible = true;
+  const syncMotion = () => {
+    const on = current === 'overview';
+    const runPhone = on && scVisible && !document.hidden;
+    showcase.classList.toggle('paused', !runPhone);
+    runPhone ? phone.resume() : phone.pause();
+    space.classList.toggle('paused', !on || document.hidden || (MOBILE() && !heroVisible && !scVisible));
+  };
+  new IntersectionObserver(es => es.forEach(e => { scVisible = e.isIntersecting; syncMotion(); }), { rootMargin: '80px 0px' }).observe(showcase);
+  new IntersectionObserver(es => es.forEach(e => { heroVisible = e.isIntersecting; syncMotion(); })).observe($('.hero'));
+  document.addEventListener('visibilitychange', syncMotion);
+  viewHooks.push(syncMotion);
 
   /* ============ activity drawer (shared by Gantt, PERT table, network) ============ */
   const SLIP_NOTE = {
@@ -234,11 +279,12 @@
     const svg = $('#gantt');
     const start = RANGE[0], end = RANGE[1];
     const days = (end - start) / 864e5 + 1;
-    const LEFT = 250, PX = 13.2, TOP = 46, ROW = 32;
+    const LEFT = 14, PX = 13.2, TOP = 46, ROW = 32;
     const W = LEFT + days * PX + 70;
     const rows = [...D.acts.map(a => ({ a })), ...D.crs.map(c => ({ c })), ...D.ms.map(m => ({ m }))];
     const H = TOP + rows.length * ROW + 24;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.minWidth = '980px';
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
+    const lab = $('#g-labels'); let lh = '<div class="head"></div>';
     const x = iso => LEFT + ((day(iso) - start) / 864e5) * PX;
     const defs = svgEl('defs', {}, svg);
     const pat = svgEl('pattern', { id: 'hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
@@ -267,10 +313,8 @@
       svgEl('rect', { class: 'hit', x: 0, y: y - 2, width: W, height: ROW, rx: 6 }, g);
       if (r.a) {
         const a = r.a; g.dataset.crit = a.crit; g.dataset.id = a.id; g.setAttribute('tabindex', 0); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${a.id} ${a.name}, open details`);
-        if (a.crit) svgEl('rect', { x: LEFT - 10, y: y + 2, width: 2.5, height: 21, rx: 1, fill: 'var(--critical)' }, g);
         const nm = a.name.split(' (')[0];
-        svgEl('text', { x: LEFT - 18, y: y + 12, 'text-anchor': 'end', 'font-size': 12.5, 'font-weight': a.crit ? 600 : 450 }, g).textContent = nm.length > 32 ? nm.slice(0, 31) + '…' : nm;
-        svgEl('text', { x: LEFT - 18, y: y + 25, 'text-anchor': 'end', 'font-size': 10, class: 't3 mono' }, g).textContent = `${a.id} · ${a.owner}`;
+        lh += `<div class="gl${a.crit ? ' crit' : ''}" data-act="${a.id}" data-crit="${a.crit}" title="${esc(a.name)}"><b>${esc(nm)}</b><span>${a.id} · ${esc(a.owner)}</span></div>`;
         bar(g, x(a.ps), x(a.pf) + PX, y + 2, 8, 'var(--planned)');
         if (a.as_) {
           bar(g, x(a.as_), x(a.af || D.status) + PX, y + 13, 10, 'var(--accent)', { style: 'animation-delay:.12s' });
@@ -284,13 +328,12 @@
         bindTip(g, `<b>${a.id} · ${esc(nm)}</b><br>Planned ${fmt(a.ps)} → ${fmt(a.pf)} · ${a.slip > 0 ? '+' : ''}${a.slip} d<br><span style="color:var(--ink-3)">Click for PERT maths &amp; commits</span>`);
       } else if (r.c) {
         const c = r.c; g.dataset.crit = 'false';
-        svgEl('text', { x: LEFT - 18, y: y + 12, 'text-anchor': 'end', 'font-size': 12.5 }, g).textContent = c.id === 'CR1' ? 'PC Builder (unplanned)' : 'Supabase migration';
-        svgEl('text', { x: LEFT - 18, y: y + 25, 'text-anchor': 'end', 'font-size': 10, class: 't3 mono' }, g).textContent = `${c.id} · change request`;
+        lh += `<div class="gl" data-cr="${c.id}" data-crit="false"><b>${c.id === 'CR1' ? 'PC Builder (unplanned)' : 'Supabase migration'}</b><span>${c.id} · change request</span></div>`;
         bar(g, x(c.s), x(c.f) + PX, y + 13, 10, c.state === 'done' ? 'var(--ink-3)' : 'none', c.state === 'done' ? {} : { stroke: 'var(--ink-3)', 'stroke-dasharray': '4 2' });
         g.addEventListener('click', () => openDrawer({ kicker: `${c.id} · change request`, title: c.name, html: `<dl class="kv"><dt>Dates</dt><dd>${fmt(c.s)} → ${fmt(c.f)}</dd><dt>Owner</dt><dd>${esc(c.owner)}</dd><dt>Status</dt><dd>${c.state}</dd><dt>Baseline</dt><dd>Not in the 12 Nov plan; logged in the risk list (${c.id === 'CR1' ? 'R13' : 'R9'})</dd></dl><div class="d-sec"><h4>Evidence</h4><p style="margin:0;color:var(--ink-2)">${linkHashes(c.ev)}</p></div>` }));
       } else {
         const m = r.m; g.dataset.crit = 'true';
-        svgEl('text', { x: LEFT - 18, y: y + 17, 'text-anchor': 'end', 'font-size': 12.5, 'font-weight': 600 }, g).textContent = `${m.id} · ${m.name}`;
+        lh += `<div class="gl ms" data-crit="true"><b>${m.id} · ${esc(m.name)}</b><span>milestone</span></div>`;
         const dia = (cx, fill, stroke) => svgEl('path', { d: `M${cx},${y + 6} l7,7 l-7,7 l-7,-7z`, fill, stroke, 'stroke-width': 1.6 }, g);
         dia(x(m.plan) + PX / 2, 'var(--planned)', 'none');
         dia(x(m.act) + PX / 2, m.fc ? 'var(--surface-1)' : 'var(--accent)', 'var(--accent)');
@@ -299,9 +342,13 @@
         bindTip(g, `<b>${m.id} · ${esc(m.name)}</b><br>Planned ${fmt(m.plan)} · ${m.fc ? 'forecast' : 'actual'} ${fmt(m.act)}`);
       }
     });
+    lab.innerHTML = lh;
+    $$('.gl[data-act]', lab).forEach(l => l.addEventListener('click', () => openActivity(l.dataset.act)));
+    $$('.gl[data-cr]', lab).forEach(l => l.addEventListener('click', () => $(`#gantt .g-row:nth-of-type(${[...l.parentNode.children].indexOf(l)})`) && $$('#gantt .g-row')[[...l.parentNode.children].indexOf(l) - 1].dispatchEvent(new Event('click'))));
     const seg = (id, fn) => $$(`#${id} button`).forEach(b => b.addEventListener('click', () => { $$(`#${id} button`).forEach(q => q.setAttribute('aria-pressed', q === b)); fn(b.dataset.v); }));
     seg('g-filter', v => {
       $$('.g-row', svg).forEach(r => r.classList.toggle('dim', v === 'crit' && r.dataset.crit !== 'true'));
+      $$('.gl', lab).forEach(r => r.classList.toggle('dim', v === 'crit' && r.dataset.crit !== 'true'));
       $$('path[data-a]', svg).forEach(p => { const a = A[p.dataset.a], q = A[p.dataset.p]; p.style.opacity = v === 'crit' && !(a.crit && q.crit && q.EF === a.ES) ? .06 : ''; });
     });
     seg('g-fc', v => $$('.g-fc', svg).forEach(r => r.style.opacity = v === 'off' ? 0 : 1));
@@ -631,9 +678,10 @@
     $$('#gdots button').forEach((d, i) => d.addEventListener('click', () => set(i, true)));
     $('#g-prev').addEventListener('click', () => set(cur - 1, true)); $('#g-next').addEventListener('click', () => set(cur + 1, true));
     if (!reduce) auto = setInterval(() => { if (current === 'guidance' && !document.hidden) set(cur + 1); }, 6500);
+    viewHooks.push(v => { if (v !== 'guidance') { clearInterval(themeTimer); themeTimer = null; } else if (STEPS[cur].k === 'builder' && !reduce && !themeTimer) themeTimer = setInterval(() => scr.classList.toggle('dark'), 2400); });
     set(0);
     const tiltZone = $('.gphone-col');
-    if (!reduce && matchMedia('(pointer:fine)').matches) {
+    if (!reduce && FINE) {
       tiltZone.addEventListener('mousemove', e => { const r = gp.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
         if (G) G.to(gp, { rotateY: -10 + x * 22, rotateX: 4 - y * 14, duration: .8, ease: 'power3.out', overwrite: 'auto' }); });
       tiltZone.addEventListener('mouseleave', () => G && G.to(gp, { rotateY: -10, rotateX: 4, duration: 1.2, ease: 'elastic.out(1,0.5)' }));
@@ -665,7 +713,7 @@
 
   /* ============ cursor spotlight on glass surfaces ============ */
   let spotRaf = 0, lastLit = [];
-  document.addEventListener('pointermove', e => {
+  if (FINE) document.addEventListener('pointermove', e => {
     if (spotRaf) return;
     spotRaf = requestAnimationFrame(() => {
       spotRaf = 0;
@@ -682,7 +730,7 @@
   }, { passive: true });
 
   /* ============ magnetic buttons ============ */
-  if (!reduce && matchMedia('(pointer:fine)').matches) {
+  if (!reduce && FINE) {
     $$('.btn').forEach(b => b.classList.add('magnetic'));
     document.addEventListener('pointermove', e => {
       const b = e.target.closest && e.target.closest('.magnetic');
@@ -693,6 +741,8 @@
       G ? G.to(b, { x: dx, y: dy, duration: .35, ease: 'power3.out' }) : (b.style.translate = `${dx}px ${dy}px`);
     }, { passive: true });
   }
+
+  $$('.pan').forEach(p => p.insertAdjacentHTML('afterend', '<div class="pan-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 12h8M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Drag to pan · pinch to zoom</div>'));
 
   const RENDER = { overview: renderOverview, guidance: renderGuidance, schedule: renderSchedule, critical: renderCritical, team: renderTeam, risks: renderRisks, vault: renderVault };
   show(location.hash.slice(1) || 'overview', false);

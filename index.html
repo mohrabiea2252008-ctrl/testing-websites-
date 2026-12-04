@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sa3ar — MS3106 Plan &amp; Execute</title>
 <meta name="description" content="Sa3ar ranks Egyptian stores by the true final price for the way you pay. MS3106 Phase 2: baseline, schedule, critical path, team and risks, traced to Git.">
 <meta name="theme-color" content="#010102">
@@ -11,10 +11,11 @@
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/app.css">
 <link rel="stylesheet" href="assets/scene.css">
+<link rel="stylesheet" href="assets/mobile.css">
 <script>try{var t=localStorage.getItem('sa3ar-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
 </head>
 <body>
-<div class="space" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="plane"></div><div class="horizon"></div><div class="grain"></div></div>
+<div class="space" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="plane"><i></i></div><div class="horizon"></div><div class="grain"></div></div>
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="#overview" data-go="overview"><span class="brand-mark"><i></i></span>Sa3ar <small lang="ar">سعر</small></a>
@@ -38,6 +39,17 @@
   </div>
 </header>
 
+<nav class="dock" id="dock" aria-label="Views">
+  <span class="dock-ind" aria-hidden="true"></span>
+  <button data-view="overview" aria-label="Overview"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg><span>Overview</span></button>
+  <button data-view="guidance" aria-label="App Guidance"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg><span>Guide</span></button>
+  <button data-view="schedule" aria-label="Schedule and PERT"><svg viewBox="0 0 24 24"><path d="M4 7h9M4 12h13M4 17h7"/><path d="M17 5v4M20 15v4" /></svg><span>Schedule</span></button>
+  <button data-view="critical" aria-label="Critical path and architecture"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 11l3.4-3.4M7 13l3.4 3.4M14 7.5l3.4 3.4M14 16.5l3.4-3.4"/></svg><span>Path</span></button>
+  <button data-view="team" aria-label="Team and Git"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="9.5" r="2.3"/><path d="M16 14.6c2.3 0 4 1.3 4.5 3.9"/></svg><span>Team</span></button>
+  <button data-view="risks" aria-label="Risks and SDLC"><svg viewBox="0 0 24 24"><path d="M12 4 21 19H3z"/><path d="M12 10v4M12 16.5v.5"/></svg><span>Risks</span></button>
+  <button data-view="vault" aria-label="PDF Vault"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13h5M10 16.5h5"/></svg><span>PDFs</span></button>
+</nav>
+
 <main id="main">
 <!-- ================= OVERVIEW ================= -->
 <section class="view on" id="v-overview" data-view="overview" role="tabpanel" aria-label="Overview">
@@ -54,7 +66,6 @@
         </div>
       </div>
       <div class="hero-stage">
-        <div class="bgphone" id="bgphone" aria-hidden="true"></div>
         <div class="feecard-wrap"><div class="feecard magnet-tilt" id="feecard">
           <div class="fc-head"><span class="logo"></span><div><b>PUBG Mobile · 660 UC</b><span>Sa3ar · compare final price</span></div></div>
           <div class="pm-label" style="color:var(--ink-3);opacity:1">Pay with</div>
@@ -68,11 +79,25 @@
             <small id="q-note" style="color:var(--ink-3);opacity:1">Card adds EGP 15 on top of the listed price.</small>
           </div>
         </div></div>
-        <p class="stage-cap"><b>Behind:</b> Sa3ar app screens, sample data · <b>Card:</b> tap a method · illustrative fee rates</p>
+        <p class="stage-cap">Tap a payment method · illustrative fee rates</p>
       </div>
     </div>
 
     <div class="kpis stagger" id="kpis"></div>
+
+    <section class="showcase" id="showcase" aria-label="Sa3ar app showcase">
+      <div class="sc-copy">
+        <span class="eyebrow"><b>App showcase</b> · five screens, one phone</span>
+        <h2 class="h-view">The app, turning in your hand.</h2>
+        <p>The phone cycles through Sa3ar’s main screens. Tap a screen name, or tap the phone, and it turns to face you.</p>
+        <div class="sc-list" id="sc-list" role="tablist" aria-label="App screens"></div>
+        <p class="sc-note">Screens use the app’s real palette and labels with sample prices. Amber items are planned for Sprint 4.</p>
+      </div>
+      <div class="sc-stage" id="sc-stage">
+        <div class="sc-halo" aria-hidden="true"></div>
+        <div class="showphone" id="showphone" role="button" tabindex="0" aria-label="Turn the phone to face you"></div>
+      </div>
+    </section>
     <div class="bento stagger" id="charter"></div>
   </div>
 </section>
@@ -109,7 +134,7 @@
         <div class="seg" id="g-fc"><button aria-pressed="true" data-v="on">Forecast</button><button aria-pressed="false" data-v="off">Actual only</button></div>
         <div class="legend"><span><i class="sw" style="background:var(--planned)"></i>Planned</span><span><i class="sw" style="background:var(--accent)"></i>Actual</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--accent) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--accent)"></i>Forecast</span><span><i class="sw" style="background:var(--critical);width:3px"></i>Critical</span></div>
       </div>
-      <div class="scrollx"><svg id="gantt" role="img" aria-label="Gantt chart, planned versus actual"></svg></div>
+      <div class="scrollx pan gantt-wrap"><div class="g-labels" id="g-labels" aria-hidden="true"></div><svg id="gantt" role="img" aria-label="Gantt chart, planned versus actual"></svg></div>
     </div>
     <div class="bento" style="margin-top:var(--s-3)">
       <div class="card c8" style="padding:0;overflow:hidden">
@@ -133,7 +158,7 @@
     <div class="panel">
       <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title" id="cp-title"></span>
         <div class="legend"><span><i class="sw" style="background:var(--critical)"></i>Zero slack</span><span>ES · dur · EF / LS · slack · LF</span></div></div>
-      <div class="scrollx"><svg id="net" role="img" aria-label="Network diagram"></svg></div>
+      <div class="scrollx pan"><svg id="net" role="img" aria-label="Network diagram"></svg></div>
     </div>
 
     <div class="view-head" style="margin-top:var(--s-8)"><div><span class="eyebrow">System architecture · from the import graph</span><h2 class="h-view">How the app is wired.</h2></div>
@@ -141,7 +166,7 @@
     <div class="panel">
       <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">lib/ · 26 Dart files · 10,453 lines</span>
         <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Import (hover a layer)</span><span><i class="sw" style="background:var(--ink-4)"></i>External service</span></div></div>
-      <div class="scrollx"><svg id="arch" role="img" aria-label="Architecture diagram"></svg></div>
+      <div class="scrollx pan"><svg id="arch" role="img" aria-label="Architecture diagram"></svg></div>
     </div>
   </div>
 </section>
@@ -154,7 +179,7 @@
     <div class="panel">
       <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">mohrabiea2252008-ctrl/Sa3ar · main · 44 commits</span>
         <div class="legend"><span>People</span><span>→</span><span>Folders</span><span>→</span><span>Commits</span></div></div>
-      <div class="scrollx"><svg id="graph" role="img" aria-label="Contributor graph"></svg></div>
+      <div class="scrollx pan"><svg id="graph" role="img" aria-label="Contributor graph"></svg></div>
     </div>
     <div class="members stagger" id="members" style="margin-top:var(--s-3)"></div>
     <div class="bento" style="margin-top:var(--s-3)">
@@ -198,7 +223,7 @@
 </section>
 </main>
 
-<footer><div class="wrap"><span>Sa3ar · Mohamed Rabiea · Mahmoud Hawk · Omar Afifi · Youssef Naser · Ahmed Shalkamy · EUE</span><span>Built from the Sa3ar Git history · <a href="https://github.com/mohrabiea2252008-ctrl/Sa3ar" target="_blank" rel="noopener">GitHub</a> · press <span class="kbd">1</span>–<span class="kbd">7</span> to switch views</span></div></footer>
+<footer><div class="wrap"><span>Sa3ar · Mohamed Rabiea · Mahmoud Hawk · Omar Afifi · Youssef Naser · Ahmed Shalkamy · EUE</span><span>Built from the Sa3ar Git history · <a href="https://github.com/mohrabiea2252008-ctrl/Sa3ar" target="_blank" rel="noopener">GitHub</a> · press <span class="kbd">1</span>–<span class="kbd">7</span> to switch views · swipe on phones</span></div></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" aria-hidden="true">
