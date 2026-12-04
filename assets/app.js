@@ -57,11 +57,15 @@
   scrim.addEventListener('click', closeDrawer);
 
   /* ============ router / tabs ============ */
-  const VIEWS = ['overview', 'schedule', 'critical', 'team', 'risks', 'vault'];
+  const VIEWS = ['overview', 'guidance', 'schedule', 'critical', 'team', 'risks', 'vault'];
+  const G = window.gsap || null;
+  if (G && !reduce) document.documentElement.classList.add('gsap');
   const tabs = $$('.tab'), ind = $('.tab-ind');
   const placeInd = () => {
     const t = tabs.find(x => x.getAttribute('aria-selected') === 'true'); if (!t) return;
-    ind.style.width = t.offsetWidth + 'px'; ind.style.transform = `translateX(${t.offsetLeft}px)`;
+    if (G && !reduce && ind.dataset.ready) G.to(ind, { x: t.offsetLeft, width: t.offsetWidth, duration: .95, ease: 'elastic.out(1, 0.62)', overwrite: true });
+    else if (G) { G.set(ind, { x: t.offsetLeft, width: t.offsetWidth }); ind.dataset.ready = 1; }
+    else { ind.style.width = t.offsetWidth + 'px'; ind.style.transform = `translateX(${t.offsetLeft}px)`; }
   };
   const rendered = {};
   let current = null;
@@ -70,7 +74,17 @@
     if (v === current) return;
     current = v;
     tabs.forEach(t => { const on = t.dataset.view === v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
-    $$('.view').forEach(s => s.classList.toggle('on', s.dataset.view === v));
+    const prev = $('.view.on'), next = $(`.view[data-view="${v}"]`);
+    const enter = () => {
+      $$('.view').forEach(s => s.classList.toggle('on', s === next));
+      if (G && !reduce) {
+        G.fromTo(next, { opacity: 0, y: 14, scale: .992, filter: 'blur(4px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: .8, ease: 'expo.out', clearProps: 'transform,filter' });
+        const kids = $$('.stagger>*, .bento>*, .panel, .view-head', next);
+        G.fromTo(kids, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .75, ease: 'expo.out', stagger: .035, delay: .05, clearProps: 'transform' });
+      }
+    };
+    if (G && !reduce && prev && prev !== next) G.to(prev, { opacity: 0, y: -8, filter: 'blur(4px)', duration: .2, ease: 'power2.in', onComplete: () => { G.set(prev, { clearProps: 'all' }); enter(); } });
+    else enter();
     placeInd();
     const t = tabs.find(x => x.dataset.view === v); t && t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
     if (!rendered[v]) { rendered[v] = true; (RENDER[v] || (() => {}))(); }
@@ -91,7 +105,7 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && drawer.classList.contains('on')) return closeDrawer();
     if (e.target.matches('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (/^[1-6]$/.test(e.key)) show(VIEWS[+e.key - 1]);
+    if (/^[1-7]$/.test(e.key)) show(VIEWS[+e.key - 1]);
     if (e.key === 't' || e.key === 'T') $('#theme').click();
   });
 
@@ -131,12 +145,17 @@
   };
   $('#pms').addEventListener('click', e => { const b = e.target.closest('.pm'); if (b) price(PAY.find(p => p.k === b.dataset.k)); });
   price(PAY[0]);
-  // subtle tilt follows the pointer
-  const dev = $('#device');
+  // foreground fee card: 3D tilt physics follows the pointer
+  const fc = $('#feecard');
   if (!reduce && matchMedia('(pointer:fine)').matches) {
-    dev.parentElement.addEventListener('mousemove', e => { const r = dev.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; dev.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`; });
-    dev.parentElement.addEventListener('mouseleave', () => { dev.style.transform = ''; });
+    const zone = $('.hero-stage');
+    zone.addEventListener('mousemove', e => { const r = fc.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      fc.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg'); fc.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg'); });
+    zone.addEventListener('mouseleave', () => { fc.style.setProperty('--ry', '0deg'); fc.style.setProperty('--rx', '0deg'); });
   }
+  // background 3D phone: spins, floats and cycles live Sa3ar screens
+  window.Sa3arPhone.mountBackground($('#bgphone'), ['search', 'fees', 'deal', 'builder', 'scan']);
+  if (!reduce) addEventListener('scroll', () => { if (current === 'overview') $('#bgphone').style.setProperty('--para', (Math.min(scrollY, 800) * -0.18).toFixed(1) + 'px'); }, { passive: true });
 
   /* ============ activity drawer (shared by Gantt, PERT table, network) ============ */
   const SLIP_NOTE = {
@@ -518,8 +537,9 @@
   }
   function renderRisks() {
     $('#sprints').innerHTML = D.sprints.map((s, i) => `
-      <div class="card sprint${s.done ? ' hover' : ' todo'}" style="--i:${i}"><div class="top"><span class="mono" style="font-size:11.5px;color:var(--ink-3)">${s.d}</span>${s.done ? '<span class="pill ok">done</span>' : '<span class="pill">planned</span>'}</div>
+      <div class="card sprint click${s.done ? '' : ' todo'}" data-s="${i}" role="button" tabindex="0" style="--i:${i}"><div class="top"><span class="mono" style="font-size:11.5px;color:var(--ink-3)">${s.d}</span>${s.done ? '<span class="pill ok">done</span>' : '<span class="pill">planned</span>'}</div>
         <h3>${s.n}</h3><div class="stage">${s.stage}</div><p>${s.g}</p><div class="hashes">${s.ev.map(hashLink).join('')}</div></div>`).join('');
+    $$('.sprint').forEach(c => { c.addEventListener('click', e => { if (!e.target.closest('a')) openSprint(+c.dataset.s); }); c.addEventListener('keydown', e => { if (e.key === 'Enter') openSprint(+c.dataset.s); }); });
     $('#risks').innerHTML = D.risks.map(r => `
       <article class="card click risk" data-id="${r.id}" data-resp="${r.resp}" data-status="${r.status}" data-happened="${r.happened === true}" tabindex="0" role="button">
         <div class="head"><span class="rid">${r.id}</span><h3>${r.title}</h3><span class="resp ${r.resp}">${r.resp}</span></div>
@@ -564,7 +584,117 @@
     }));
   }
 
-  const RENDER = { overview: renderOverview, schedule: renderSchedule, critical: renderCritical, team: renderTeam, risks: renderRisks, vault: renderVault };
+  /* ============ APP GUIDANCE ============ */
+  const STEPS = [
+    { k: 'search', t: 'Search every store at once', st: ['live', 'Live in app'], sum: 'Type a product and Sa3ar asks Egyptian stores in parallel, then ranks them by the price you would really pay.',
+      how: ['Type in Search, e.g. “RTX 4060”. Saved prices show instantly; the list re-ranks as each store answers.', 'Filter by category, store, verified sellers or discount; sort by price or discount.', 'Out-of-stock listings are hidden automatically, so the top result is one you can buy.'] },
+    { k: 'fees', t: 'See the real checkout price', st: ['live', 'Live in app'], sum: 'Pick how you will pay and every price becomes base + payment fee + delivery − promo.',
+      how: ['Choose Card, Fawry, InstaPay, Vodafone Cash or Installments / ValU in the payment pills.', 'Open a product for its Price breakdown. Change the delivery region and it reprices.', 'Fees and delivery are estimates; edit them in the Sources tab. VAT 14% is already in store prices.'] },
+    { k: 'deal', t: 'Know if it is a real deal', st: ['mixed', 'Deal Score live · AI planned'], sum: 'Sa3ar records each product’s best price over time and labels the current one.',
+      how: ['Open a product to see Price history and its Deal Score: all-time low, great deal, fair or inflated.', 'The Deals tab ranks the biggest drops since the last reading.', 'Tap the bell to set an alert. An AI deal advisor that explains the verdict is planned for Sprint 4 (K).'] },
+    { k: 'scan', t: 'Scan a box, find your nearest deal', st: ['plan', 'Planned · Sprint 4'], sum: 'Point the camera at a barcode or receipt to search, and let GPS set the delivery region.',
+      how: ['Not built yet: camera search is owned by Omar Afifi, GPS region by Youssef Naser (L, 5–9 Dec).', 'Today you type the product name and pick your delivery region by hand.', 'Delivery estimates already change by region: Cairo/Giza, Alexandria, Delta, Upper Egypt.'] },
+    { k: 'builder', t: 'Build a PC, in light or dark', st: ['mixed', 'Builder live · Supabase planned'], sum: 'Generate a compatible build for your budget, then split it across stores if that saves money.',
+      how: ['Open Build, pick Gaming, Work or Cybersecurity, set a budget and tap Generate build.', 'Every part is checked: CPU socket, DDR generation, PSU wattage with 40% headroom, GPU length vs case.', 'Switch light / dark / system in the theme menu and English / العربية with the language toggle. Cloud sync runs on Firebase today; Supabase is planned (CR2).'] }];
+  const FAQ = [
+    ['Do I need an account?', 'No. Tap <b>Browse as guest</b> and everything works. Sign in with Google or your phone number to sync your watchlist; anything you saved as a guest is uploaded when you sign in.'],
+    ['A store says “Could not reach this store”. What now?', 'Some stores block automated requests or time out. Sa3ar retries with back-off, falls back to a hidden browser, and keeps showing that store’s last prices for up to 72 hours. Open the <b>Sources</b> tab to see which stores are working. You only see <code>Offline - showing saved prices</code> when every store fails.'],
+    ['Why did a product disappear from the list?', 'It went out of stock. Sa3ar reads stock flags from the store page and hides those listings, so they never appear as the best price. The Sources tab counts them under <code>Out of stock hidden</code>.'],
+    ['How accurate are the fees and delivery?', 'They are estimates per payment method and region, not quotes. Store prices already include VAT 14%. You can edit a store’s delivery fee and free-delivery threshold in Sources. We are checking ten products against real checkouts during acceptance.'],
+    ['How do price alerts work?', 'Open a product and tap the bell. It appears in the <b>Alerts</b> tab and survives price refreshes. Push notifications are not built yet, so check the tab.'],
+    ['Can I add a store that is missing?', 'Yes. In Sources, add the store’s website (e.g. <code>shop.example.com</code>). Shopify and WooCommerce stores are read through their fast JSON endpoints; other sites are parsed from the page.'],
+    ['Does it work in Arabic?', 'Yes. Use the language toggle to switch between English and العربية; the whole layout flips right-to-left.']];
+  function renderGuidance() {
+    const scr = window.Sa3arPhone.mountGuide($('#gphone'), STEPS.map(s => s.k));
+    $('#steps').innerHTML = STEPS.map((s, i) => `
+      <div class="card step" data-i="${i}" role="button" tabindex="0" aria-pressed="${i === 0}">
+        <span class="num">${i + 1}</span>
+        <div><h3>${s.t} <span class="pill status-${s.st[0]}">${s.st[1]}</span></h3><p class="sum">${s.sum}</p>
+          <div class="more"><div><ul>${s.how.map(h => `<li>${h}</li>`).join('')}</ul></div></div></div>
+        <div class="progress"><i></i></div></div>`).join('');
+    $('#gdots').innerHTML = STEPS.map((s, i) => `<button aria-label="Step ${i + 1}" aria-current="${i === 0}"></button>`).join('');
+    let cur = 0, themeTimer = null, auto = null;
+    const gp = $('#gphone .tilt');
+    const set = (i, user) => {
+      cur = (i + STEPS.length) % STEPS.length;
+      $$('.step').forEach((el, j) => { el.classList.toggle('on', j === cur); el.setAttribute('aria-pressed', j === cur); });
+      $$('#gdots button').forEach((d, j) => d.setAttribute('aria-current', j === cur));
+      if (G && !reduce) G.fromTo(gp, { rotateY: -24, rotateX: 8, scale: .965 }, { rotateY: -10, rotateX: 4, scale: 1, duration: 1.1, ease: 'elastic.out(1, 0.7)' });
+      window.Sa3arPhone.go(scr, STEPS[cur].k);
+      clearInterval(themeTimer); scr.classList.toggle('dark', document.documentElement.dataset.theme === 'dark');
+      if (STEPS[cur].k === 'builder' && !reduce) themeTimer = setInterval(() => scr.classList.toggle('dark'), 2400);
+      const bar = $('.step.on .progress i');
+      if (bar && G && !reduce && !user) G.fromTo(bar, { width: '0%' }, { width: '100%', duration: 6.5, ease: 'none' });
+      if (user) { clearInterval(auto); auto = null; $$('.progress i').forEach(b => { if (G) G.killTweensOf(b); b.style.width = '0'; }); }
+    };
+    $$('.step').forEach(el => { el.addEventListener('click', () => set(+el.dataset.i, true)); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(+el.dataset.i, true); } }); });
+    $$('#gdots button').forEach((d, i) => d.addEventListener('click', () => set(i, true)));
+    $('#g-prev').addEventListener('click', () => set(cur - 1, true)); $('#g-next').addEventListener('click', () => set(cur + 1, true));
+    if (!reduce) auto = setInterval(() => { if (current === 'guidance' && !document.hidden) set(cur + 1); }, 6500);
+    set(0);
+    const tiltZone = $('.gphone-col');
+    if (!reduce && matchMedia('(pointer:fine)').matches) {
+      tiltZone.addEventListener('mousemove', e => { const r = gp.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        if (G) G.to(gp, { rotateY: -10 + x * 22, rotateX: 4 - y * 14, duration: .8, ease: 'power3.out', overwrite: 'auto' }); });
+      tiltZone.addEventListener('mouseleave', () => G && G.to(gp, { rotateY: -10, rotateX: 4, duration: 1.2, ease: 'elastic.out(1,0.5)' }));
+    }
+    // FAQ: spring accordion
+    $('#faq').innerHTML = FAQ.map(([q, a], i) => `<div class="card q"><button aria-expanded="false" aria-controls="fa${i}" id="fq${i}">${q}<span class="pm-ico"></span></button><div class="a" id="fa${i}" role="region" aria-labelledby="fq${i}"><div>${a}</div></div></div>`).join('');
+    $$('#faq .q').forEach(q => {
+      const b = $('button', q), a = $('.a', q);
+      b.addEventListener('click', () => {
+        const open = !q.classList.contains('open');
+        q.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+        if (G && !reduce) G.to(a, { height: open ? 'auto' : 0, duration: open ? .9 : .45, ease: open ? 'elastic.out(1, 0.78)' : 'power3.inOut' });
+        else a.style.height = open ? 'auto' : '0';
+      });
+    });
+  }
+
+  /* ============ sprint drawers ============ */
+  const COMMIT_MSG = Object.fromEntries(COMMITS.map(c => [c[0], c]));
+  function openSprint(i) {
+    const s = D.sprints[i];
+    const rows = s.ev.map(h => { const c = COMMIT_MSG[h]; return `<tr><td>${hashLink(h)}</td><td class="m" style="color:var(--ink-3)">${c ? c[2] : h === '583dde6' ? '28 Oct' : '12 Nov'}</td><td>${c ? esc(c[3]) + ' <span class="ini">' + c[1] + '</span>' : h === '583dde6' ? 'Initial commit' : 'Phase 1 pitch deck uploaded'}</td></tr>`; }).join('');
+    openDrawer({ kicker: `${s.n} · ${s.d}`, title: s.g, html: `
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ${s.done ? 'ok' : ''}">${s.done ? 'done' : 'planned'}</span><span class="pill">${s.stage}</span></div>
+      <dl class="kv"><dt>Dates</dt><dd>${s.d}</dd><dt>SDLC stages</dt><dd>${s.stage}</dd><dt>Goal</dt><dd>${esc(s.g)}</dd><dt>Status</dt><dd>${s.done ? 'Delivered' : 'Planned in the baseline re-plan of 4 Dec'}</dd></dl>
+      <div class="d-sec"><h4>Evidence in Git</h4>${rows ? `<table class="table">${rows}</table>` : '<p class="note">No commits yet; this sprint has not started.</p>'}</div>
+      <p class="note">Stage-by-stage evidence is in 07_SDLC.pdf in the PDF vault.</p>` });
+  }
+
+  /* ============ cursor spotlight on glass surfaces ============ */
+  let spotRaf = 0, lastLit = [];
+  document.addEventListener('pointermove', e => {
+    if (spotRaf) return;
+    spotRaf = requestAnimationFrame(() => {
+      spotRaf = 0;
+      lastLit.forEach(c => c.classList.remove('lit')); lastLit = [];
+      const v = $('.view.on'); if (!v) return;
+      $$('.card, .panel', v).forEach(c => {
+        const r = c.getBoundingClientRect();
+        if (e.clientX > r.left - 80 && e.clientX < r.right + 80 && e.clientY > r.top - 80 && e.clientY < r.bottom + 80) {
+          c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+          c.classList.add('lit'); lastLit.push(c);
+        }
+      });
+    });
+  }, { passive: true });
+
+  /* ============ magnetic buttons ============ */
+  if (!reduce && matchMedia('(pointer:fine)').matches) {
+    $$('.btn').forEach(b => b.classList.add('magnetic'));
+    document.addEventListener('pointermove', e => {
+      const b = e.target.closest && e.target.closest('.magnetic');
+      $$('.magnetic.pulled').forEach(m => { if (m !== b) { m.classList.remove('pulled'); G ? G.to(m, { x: 0, y: 0, duration: .7, ease: 'elastic.out(1, 0.4)' }) : (m.style.translate = '0 0'); } });
+      if (!b) return;
+      const r = b.getBoundingClientRect(), dx = (e.clientX - r.left - r.width / 2) * .22, dy = (e.clientY - r.top - r.height / 2) * .32;
+      b.classList.add('pulled');
+      G ? G.to(b, { x: dx, y: dy, duration: .35, ease: 'power3.out' }) : (b.style.translate = `${dx}px ${dy}px`);
+    }, { passive: true });
+  }
+
+  const RENDER = { overview: renderOverview, guidance: renderGuidance, schedule: renderSchedule, critical: renderCritical, team: renderTeam, risks: renderRisks, vault: renderVault };
   show(location.hash.slice(1) || 'overview', false);
   requestAnimationFrame(placeInd);
   document.fonts && document.fonts.ready.then(placeInd);

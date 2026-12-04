@@ -10,15 +10,18 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235e6ad2'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='white'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/scene.css">
 <script>try{var t=localStorage.getItem('sa3ar-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
 </head>
 <body>
+<div class="space" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="plane"></div><div class="horizon"></div><div class="grain"></div></div>
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="#overview" data-go="overview"><span class="brand-mark"><i></i></span>Sa3ar <small lang="ar">سعر</small></a>
     <nav class="tabs" role="tablist" aria-label="Views">
       <span class="tab-ind" aria-hidden="true"></span>
       <button class="tab" role="tab" data-view="overview" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" data-view="guidance" aria-selected="false">App Guidance</button>
       <button class="tab" role="tab" data-view="schedule" aria-selected="false">Schedule &amp; PERT</button>
       <button class="tab" role="tab" data-view="critical" aria-selected="false">Critical Path &amp; Architecture</button>
       <button class="tab" role="tab" data-view="team" aria-selected="false">Team &amp; Git</button>
@@ -50,29 +53,48 @@
           <a class="btn" href="https://github.com/mohrabiea2252008-ctrl/Sa3ar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>Repository</a>
         </div>
       </div>
-      <div class="device-wrap">
-        <div class="device" id="device">
-          <div class="screen">
-            <div class="sb"><span>9:41</span><span>●●● ▲ ▮</span></div>
-            <div class="app-h"><span class="logo"></span><div><b>PUBG Mobile · 660 UC</b><span>Sa3ar · compare final price</span></div></div>
-            <div class="pm-label">Pay with</div>
-            <div class="pms" id="pms" role="group" aria-label="Payment method"></div>
-            <div class="quote">
-              <div class="top"><b>Online game store</b><span class="vbadge">Listed EGP 325</span></div>
-              <div class="ln"><span>Listed price</span><span>EGP 325.00</span></div>
-              <div class="ln fee" id="q-fee-row"><span id="q-fee-l">Card fee (+4.6%)</span><span id="q-fee">+15.00</span></div>
-              <div class="ln total"><span>You pay</span><span>EGP <span id="q-total">340.00</span></span></div>
-              <div class="delta-bar"><i id="q-base" style="width:95.6%"></i><b id="q-add" style="width:4.4%"></b></div>
-              <small id="q-note">Card adds EGP 15 on top of the listed price.</small>
-            </div>
+      <div class="hero-stage">
+        <div class="bgphone" id="bgphone" aria-hidden="true"></div>
+        <div class="feecard-wrap"><div class="feecard magnet-tilt" id="feecard">
+          <div class="fc-head"><span class="logo"></span><div><b>PUBG Mobile · 660 UC</b><span>Sa3ar · compare final price</span></div></div>
+          <div class="pm-label" style="color:var(--ink-3);opacity:1">Pay with</div>
+          <div class="pms" id="pms" role="group" aria-label="Payment method"></div>
+          <div class="quote">
+            <div class="top"><b>Online game store</b><span class="vbadge">Listed EGP 325</span></div>
+            <div class="ln"><span>Listed price</span><span>EGP 325.00</span></div>
+            <div class="ln fee" id="q-fee-row"><span id="q-fee-l">Card fee (+4.6%)</span><span id="q-fee">+15.00</span></div>
+            <div class="ln total"><span>You pay</span><span>EGP <span id="q-total">340.00</span></span></div>
+            <div class="delta-bar"><i id="q-base" style="width:95.6%"></i><b id="q-add" style="width:4.4%"></b></div>
+            <small id="q-note" style="color:var(--ink-3);opacity:1">Card adds EGP 15 on top of the listed price.</small>
           </div>
-        </div>
-        <p class="device-cap">Tap a payment method · illustrative fee rates</p>
+        </div></div>
+        <p class="stage-cap"><b>Behind:</b> Sa3ar app screens, sample data · <b>Card:</b> tap a method · illustrative fee rates</p>
       </div>
     </div>
 
     <div class="kpis stagger" id="kpis"></div>
     <div class="bento stagger" id="charter"></div>
+  </div>
+</section>
+
+<!-- ================= APP GUIDANCE ================= -->
+<section class="view" id="v-guidance" data-view="guidance" role="tabpanel" aria-label="App guidance">
+  <div class="wrap">
+    <div class="view-head"><div><span class="eyebrow">Product tour · user manual</span><h2 class="h-view">How to use Sa3ar, step by step.</h2></div>
+      <p>Pick a step and the phone shows that screen. Green tags are live in the app today. Amber tags are planned for Sprint 4 and are not built yet.</p></div>
+    <div class="guide">
+      <div class="steps stagger" id="steps"></div>
+      <div class="gphone-col">
+        <div class="gphone" id="gphone"></div>
+        <div class="gphone-ctrls"><button class="btn sm magnetic" id="g-prev" aria-label="Previous step">←</button><div class="gdots" id="gdots"></div><button class="btn sm magnetic" id="g-next" aria-label="Next step">→</button></div>
+        <p class="gnote">Screens use the app’s real palette and labels · sample prices</p>
+      </div>
+    </div>
+    <div class="faq">
+      <div><span class="eyebrow">FAQ &amp; troubleshooting</span><h2 class="h-view" style="font-size:32px">Questions people ask first.</h2>
+        <p style="color:var(--ink-3);margin-top:14px">Answers come from how the app behaves today, including its error messages and the Sources tab.</p></div>
+      <div class="acc" id="faq"></div>
+    </div>
   </div>
 </section>
 
@@ -176,7 +198,7 @@
 </section>
 </main>
 
-<footer><div class="wrap"><span>Sa3ar · Mohamed Rabiea · Mahmoud Hawk · Omar Afifi · Youssef Naser · Ahmed Shalkamy · EUE</span><span>Built from the Sa3ar Git history · <a href="https://github.com/mohrabiea2252008-ctrl/Sa3ar" target="_blank" rel="noopener">GitHub</a> · press <span class="kbd">1</span>–<span class="kbd">6</span> to switch views</span></div></footer>
+<footer><div class="wrap"><span>Sa3ar · Mohamed Rabiea · Mahmoud Hawk · Omar Afifi · Youssef Naser · Ahmed Shalkamy · EUE</span><span>Built from the Sa3ar Git history · <a href="https://github.com/mohrabiea2252008-ctrl/Sa3ar" target="_blank" rel="noopener">GitHub</a> · press <span class="kbd">1</span>–<span class="kbd">7</span> to switch views</span></div></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" aria-hidden="true">
@@ -187,6 +209,9 @@
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script src="assets/data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>window.gsap||document.write('<script src="assets/vendor/gsap.min.js"><\/script>')</script>
+<script src="assets/phone.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
