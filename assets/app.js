@@ -750,19 +750,6 @@
     });
   }, { passive: true });
 
-  /* ============ magnetic buttons ============ */
-  if (!reduce && FINE) {
-    $$('.btn').forEach(b => b.classList.add('magnetic'));
-    document.addEventListener('pointermove', e => {
-      const b = e.target.closest && e.target.closest('.magnetic');
-      $$('.magnetic.pulled').forEach(m => { if (m !== b) { m.classList.remove('pulled'); G ? G.to(m, { x: 0, y: 0, duration: .7, ease: 'elastic.out(1, 0.4)' }) : (m.style.translate = '0 0'); } });
-      if (!b) return;
-      const r = b.getBoundingClientRect(), dx = (e.clientX - r.left - r.width / 2) * .22, dy = (e.clientY - r.top - r.height / 2) * .32;
-      b.classList.add('pulled');
-      G ? G.to(b, { x: dx, y: dy, duration: .35, ease: 'power3.out' }) : (b.style.translate = `${dx}px ${dy}px`);
-    }, { passive: true });
-  }
-
   $$('.pan').forEach(p => p.insertAdjacentHTML('afterend', '<div class="pan-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 12h8M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Drag to pan · pinch to zoom</div>'));
 
   const RENDER = { overview: renderOverview, guidance: renderGuidance, schedule: renderSchedule, critical: renderCritical, team: renderTeam, risks: renderRisks, vault: renderVault };

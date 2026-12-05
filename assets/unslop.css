@@ -1,0 +1,91 @@
+/* unslop pass (v6). Loaded last, overrides only.
+   Direction: exact, receipt-like, a little warm. World: checkout receipts and price tags.
+   Chrome is quiet graphite with a faint sage tint; the app's own sage green is the one accent.
+   Color and craft live in the 3D phone, the fee card and the charts. */
+
+/* ---------- 2 · color: one tinted neutral ramp, one accent ---------- */
+:root,:root[data-theme="dark"]{
+  --canvas:#0c0d0c;
+  --surface-1:#121413; --surface-2:#171918; --surface-3:#1d201e; --surface-4:#232624;
+  --hairline:rgba(236,240,236,.08); --hairline-strong:rgba(236,240,236,.14); --hairline-3:rgba(236,240,236,.2);
+  --ink:#eceeec; --ink-2:#b9bfba; --ink-3:#8a918b; --ink-4:#666c67;
+  --accent:#8dbb98; --accent-hover:#a3cbac; --accent-ink:#9cc6a6; --accent-soft:rgba(141,187,152,.12);
+  --on-accent:#0c0d0c;
+  --critical:#e5736f; --critical-soft:rgba(229,115,111,.12);
+  --success:#8dbb98; --success-soft:rgba(141,187,152,.12);
+  --warn:#d3a453;
+  --glass:#0c0d0c; --glass-card:var(--surface-1); --glass-solid:var(--surface-1); --glass-mobile:var(--surface-1);
+  --edge:inset 0 1px 0 rgba(255,255,255,.03);
+  --lift-1:none; --lift-2:none;
+  --lift-3:0 24px 64px -24px rgba(0,0,0,.8),0 0 0 1px var(--hairline-strong);
+  --scrim:rgba(0,0,0,.55);
+  --grid-line:transparent;
+}
+:root[data-theme="light"]{
+  --canvas:#f5f5f2;
+  --surface-1:#ffffff; --surface-2:#fafaf8; --surface-3:#f0f1ed; --surface-4:#e8e9e4;
+  --hairline:rgba(22,26,23,.09); --hairline-strong:rgba(22,26,23,.15); --hairline-3:rgba(22,26,23,.22);
+  --ink:#161a17; --ink-2:#3b423c; --ink-3:#5f675f; --ink-4:#858c86;
+  --accent:#4b7655; --accent-hover:#3d6346; --accent-ink:#3d6346; --accent-soft:rgba(75,118,85,.1);
+  --on-accent:#ffffff;
+  --critical:#b8403c; --critical-soft:rgba(184,64,60,.09);
+  --success:#3d6346; --success-soft:rgba(75,118,85,.1);
+  --warn:#8a6420;
+  --glass:#f5f5f2; --glass-card:#fff; --glass-solid:#fff; --glass-mobile:#fff;
+  --edge:none; --lift-1:none; --lift-2:0 1px 2px rgba(22,26,23,.05);
+  --lift-3:0 24px 60px -24px rgba(22,26,23,.22),0 0 0 1px var(--hairline);
+  --scrim:rgba(22,26,23,.28);
+}
+
+/* background: a calm solid canvas, no orbs, beams, aura, moving grid or cursor light */
+body::before,.space,.aura,.beam{display:none!important}
+.card::before,.card::after,.panel::before,.panel::after{content:none!important}
+
+/* surfaces: solid steps and hairlines instead of glass */
+.card,.panel,.feecard,.drawer,.dock,.tabs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card,.panel{background:var(--surface-1)!important;box-shadow:none!important}
+.bar{background:color-mix(in srgb,var(--canvas) 92%,transparent)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+.scrim{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.tabs{box-shadow:none}
+.tab-ind{box-shadow:0 0 0 1px var(--hairline-strong)!important}
+.status i{box-shadow:none}
+
+/* buttons: primary is off-white on dark, sage on light; no glow, no lift on hover */
+.btn{box-shadow:none;transition:background-color .2s var(--ease),border-color .2s var(--ease),transform .15s var(--ease)}
+.btn:hover{transform:none}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--ink);color:var(--canvas);box-shadow:none}
+.btn.primary:hover{background:#ffffff}
+:root[data-theme="light"] .btn.primary{background:var(--accent);color:#fff}
+:root[data-theme="light"] .btn.primary:hover{background:var(--accent-hover)}
+
+/* logo: flat price-tag mark in the accent */
+.brand-mark{background:var(--accent)!important;box-shadow:none!important;border-radius:6px 6px 6px 2px}
+.brand-mark i{background:var(--canvas)!important;width:6px!important;height:6px!important}
+
+/* ---------- 5 · type: solid headline, weights 400-600, no tiny bold ---------- */
+.grad-text{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor}
+.eyebrow{letter-spacing:0}
+.vbadge{font-size:11px!important;font-weight:500!important}
+.ln.total{font-weight:600!important}
+.planned{font-size:10px!important;font-weight:500!important;letter-spacing:0!important}
+.a-title,.a-badge,.a-ln.tot{font-weight:600!important}
+
+/* signature: the receipt rule. A dashed hairline under key figures, like a checkout total */
+.kpi b{font-family:var(--mono);font-weight:500;letter-spacing:-.03em}
+.kpi{border-top:1px dashed var(--hairline-3)!important}
+
+/* ---------- 7 · details ---------- */
+.card.hover:hover,.card.click:hover{transform:none!important;border-color:var(--hairline-3)!important;background:var(--surface-2)!important}
+.feecard{box-shadow:0 30px 70px -30px rgba(0,0,0,.75),0 0 0 1px var(--hairline-strong)!important}
+:root[data-theme="light"] .feecard{box-shadow:0 24px 60px -28px rgba(22,26,23,.3),0 0 0 1px var(--hairline)!important}
+
+/* ---------- 9 · motion: no looping dashes on the critical path ---------- */
+.edge.crit,.edge.hot{animation:none!important}
+.p3d-shadow{animation:none!important}
+
+/* ---------- 6 · layout: one primary, one secondary, the repo is a quiet link ---------- */
+.btn.link{background:none;border-color:transparent;color:var(--ink-3);padding:0 8px}
+.btn.link:hover{background:none;color:var(--ink)}
+.dock{background:color-mix(in srgb,var(--surface-1) 96%,transparent)!important;border:1px solid var(--hairline-strong)!important;box-shadow:0 12px 32px -12px rgba(0,0,0,.6)!important}
+:root[data-theme="light"] .dock{box-shadow:0 12px 32px -16px rgba(22,26,23,.25)!important}
