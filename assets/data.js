@@ -211,8 +211,8 @@ window.SA3AR = {
    "af": "2026-12-02",
    "fs": null,
    "ff": null,
-   "state": "done*",
-   "ev": "Firebase Auth + Firestore repo 2 Dec (a99538e); Supabase not used",
+   "state": "done",
+   "ev": "Firebase on 2 Dec (a99538e), replaced by Supabase on 8 Dec: per-user tables with row-level security (494d8a5), cloud sync (00be2b6)",
    "est": false,
    "slip": 14,
    "planH": 32,
@@ -275,7 +275,7 @@ window.SA3AR = {
    "fs": null,
    "ff": null,
    "state": "done*",
-   "ev": "Alert screen 9 Nov; Firestore watchlist + history 2 Dec; alerts_screen 3 Dec. Push not built",
+   "ev": "Alert screen 9 Nov; watchlist + history on Firestore 2 Dec, Supabase 8 Dec; alerts_screen 3 Dec. Push not built",
    "est": false,
    "slip": -2,
    "planH": 41,
@@ -284,7 +284,7 @@ window.SA3AR = {
   {
    "id": "K",
    "name": "AI feature",
-   "owner": "proposed: AS",
+   "owner": "MH, OA, MR",
    "preds": [
     "F"
    ],
@@ -301,21 +301,21 @@ window.SA3AR = {
    "crit": false,
    "ps": "2026-11-24",
    "pf": "2026-11-29",
-   "as_": null,
-   "af": null,
-   "fs": "2026-12-05",
-   "ff": "2026-12-10",
-   "state": "not started",
-   "ev": "No AI code in lib/",
+   "as_": "2026-12-05",
+   "af": "2026-12-08",
+   "fs": null,
+   "ff": null,
+   "state": "done",
+   "ev": "Sa3ar AI on 8 Dec: Supabase Edge Function to Gemini (494d8a5), AI client + tools (00be2b6), assistant chat (b023ea2)",
    "est": false,
-   "slip": 11,
+   "slip": 9,
    "planH": 27,
-   "actH": 0
+   "actH": null
   },
   {
    "id": "L",
    "name": "Camera & GPS features",
-   "owner": "proposed: OA, YN",
+   "owner": "OA, AS",
    "preds": [
     "H"
    ],
@@ -332,16 +332,16 @@ window.SA3AR = {
    "crit": false,
    "ps": "2026-11-30",
    "pf": "2026-12-04",
-   "as_": null,
-   "af": null,
-   "fs": "2026-12-05",
-   "ff": "2026-12-09",
-   "state": "not started",
-   "ev": "Manifest has INTERNET only; no camera/location packages",
+   "as_": "2026-12-08",
+   "af": "2026-12-08",
+   "fs": null,
+   "ff": null,
+   "state": "done",
+   "ev": "Camera scanner screen (b023ea2); GPS location, delivery locator and closest store (c22514c), all 8 Dec",
    "est": false,
-   "slip": 5,
+   "slip": 4,
    "planH": 23,
-   "actH": 0
+   "actH": null
   },
   {
    "id": "M",
@@ -370,7 +370,7 @@ window.SA3AR = {
    "fs": "2026-11-09",
    "ff": "2026-12-14",
    "state": "in progress",
-   "ev": "81 test cases: 9 Nov, 30 Nov, 2 Dec (053aa81), 3 Dec (4ef523c)",
+   "ev": "101 test cases in 14 files, moved to test/ on 8 Dec (a4e412c); full run on two phones 11–14 Dec",
    "est": false,
    "slip": 2,
    "planH": 32,
@@ -451,12 +451,12 @@ window.SA3AR = {
   },
   {
    "id": "CR2",
-   "name": "Migrate data layer Firebase → Supabase (proposed)",
+   "name": "Migrate data layer Firebase → Supabase",
    "owner": "MH, MR",
    "s": "2026-12-05",
    "f": "2026-12-08",
-   "state": "proposed",
-   "ev": "sa3ar_repository.dart is 83 lines — small surface to swap"
+   "state": "done",
+   "ev": "Supabase tables + AI function (494d8a5), cloud sync (00be2b6), 8 Dec; Firebase removed from the app"
   }
  ],
  "ms": [
@@ -471,8 +471,8 @@ window.SA3AR = {
    "id": "M2",
    "name": "MVP feature-complete",
    "plan": "2026-12-06",
-   "act": "2026-12-11",
-   "fc": true
+   "act": "2026-12-08",
+   "fc": false
   },
   {
    "id": "M3",
@@ -488,8 +488,8 @@ window.SA3AR = {
    "name": "Mohamed Rabiea",
    "handle": "mohrabiea2252008-ctrl",
    "role": "Team Lead · architecture, engine, data",
-   "commits": 39,
-   "lines": 17764,
+   "commits": 42,
+   "lines": 18887,
    "folders": [
     "engine",
     "data",
@@ -499,42 +499,47 @@ window.SA3AR = {
     "35d2572",
     "fcb518b",
     "a99538e",
-    "053aa81"
+    "053aa81",
+    "9379641",
+    "494d8a5",
+    "c3765ff"
    ],
-   "built": "Architecture and the first price engine + search (9 Nov), engine rewrite (30 Nov), then lib/engine, lib/data and main.dart (2 Dec). Engine tests and fixtures.",
-   "next": "Supabase support, repo fix, MS3106 docs"
+   "built": "Architecture and the first price engine + search (9 Nov), engine rewrite (30 Nov), then lib/engine, lib/data and main.dart (2 Dec). Engine tests and fixtures. Then pubspec.yaml restored (4 Dec), and on 8 Dec the live-engine rework plus the Supabase backend: the AI Edge Function (Gemini) and per-user tables with row-level security.",
+   "next": "Customer acceptance (N) and Phase 2 docs (O)"
   },
   {
    "key": "MH",
    "name": "Mahmoud Hawk",
    "handle": "mahmoudhawk59-byte",
    "role": "Product Lead · app core",
-   "commits": 1,
-   "lines": 1345,
+   "commits": 2,
+   "lines": 2707,
    "folders": [
     "core"
    ],
    "hashes": [
-    "3782af1"
+    "3782af1",
+    "00be2b6"
    ],
-   "built": "App state, PC-build state, light/dark theme, Arabic/English strings and locale switch.",
-   "next": "Supabase migration (CR2)"
+   "built": "App state, PC-build state, light/dark theme, Arabic/English strings and locale switch. On 8 Dec: the AI client and in-app AI tools, Supabase cloud sync and config.",
+   "next": "Phase 2 docs & rehearsal (O)"
   },
   {
    "key": "OA",
    "name": "Omar Afifi",
    "handle": "anomaran2107-crypto",
    "role": "UI Developer · screens",
-   "commits": 1,
-   "lines": 2064,
+   "commits": 2,
+   "lines": 4872,
    "folders": [
     "screens"
    ],
    "hashes": [
-    "76f5f8a"
+    "76f5f8a",
+    "b023ea2"
    ],
-   "built": "Search, PC Builder, Deals, Alerts and Login screens.",
-   "next": "Camera search (L)"
+   "built": "Search, PC Builder, Deals, Alerts and Login screens. On 8 Dec: the AI assistant chat and the camera scanner, plus reworked Search, Builder, Alerts, Login and Welcome.",
+   "next": "Acceptance fixes (N)"
   },
   {
    "key": "YN",
@@ -542,69 +547,104 @@ window.SA3AR = {
    "alias": "Jo",
    "handle": "89i49b2jgb-tech",
    "role": "QA Lead · tests + 2 screens",
-   "commits": 2,
-   "lines": 1455,
+   "commits": 3,
+   "lines": 5578,
    "folders": [
     "tests",
-    "screens"
+    "screens",
+    "core",
+    "widgets"
    ],
    "hashes": [
     "e18f40e",
-    "4ef523c"
+    "4ef523c",
+    "a4e412c"
    ],
-   "built": "Welcome and Sources screens; app-state, builder, UI and widget test suites.",
-   "next": "GPS delivery region (L), full test run"
+   "built": "Welcome and Sources screens; app-state, builder, UI and widget test suites. On 8 Dec: tests moved to test/ and grown to 101 cases in 14 files, plus the theme and home-hero, 3D phone, aurora and portal widgets.",
+   "next": "Full test run on two phones (M), acceptance test (N)"
   },
   {
    "key": "AS",
    "name": "Ahmed Shalkamy",
    "handle": "ahmed777-shal",
    "role": "Research · reusable widgets",
-   "commits": 1,
-   "lines": 1842,
+   "commits": 2,
+   "lines": 3898,
    "folders": [
-    "widgets"
+    "widgets",
+    "core"
    ],
    "hashes": [
-    "6048c32"
+    "6048c32",
+    "c22514c"
    ],
-   "built": "Product card, product detail sheet, app scaffold, pill chips, theme menu, language toggle.",
-   "next": "AI deal assistant (K)"
+   "built": "Product card, product detail sheet, app scaffold, pill chips, theme menu, language toggle. On 8 Dec: GPS location, the delivery locator and closest-store widgets, the AI orb and the depth transition.",
+   "next": "Acceptance fixes (N)"
   }
  ],
  "tree": [
   {
    "dir": "lib/core",
    "key": "core",
-   "hash": "3782af1",
+   "hash": "00be2b6",
    "owner": "MH",
    "files": [
     [
+     "ai.dart",
+     168
+    ],
+    [
+     "ai_tools.dart",
+     225
+    ],
+    [
      "app_state.dart",
-     707
+     792
     ],
     [
      "build_state.dart",
-     148
+     164
+    ],
+    [
+     "cloud.dart",
+     92
+    ],
+    [
+     "config.dart",
+     22
     ],
     [
      "locale_notifier.dart",
      6
     ],
     [
+     "location.dart",
+     162,
+     "AS",
+     "c22514c"
+    ],
+    [
+     "share_build.dart",
+     62,
+     "AS",
+     "c22514c"
+    ],
+    [
      "strings.dart",
-     386
+     593
     ],
     [
      "theme.dart",
-     98
+     263,
+     "YN",
+     "a4e412c"
     ]
    ]
   },
   {
    "dir": "lib/data",
    "key": "data",
-   "hash": "a99538e",
+   "hash": "494d8a5",
    "owner": "MR",
    "files": [
     [
@@ -613,43 +653,47 @@ window.SA3AR = {
     ],
     [
      "sa3ar_repository.dart",
-     83
+     96
     ]
    ]
   },
   {
    "dir": "lib/engine",
    "key": "engine",
-   "hash": "a99538e",
+   "hash": "494d8a5",
    "owner": "MR",
    "files": [
     [
      "builder.dart",
-     705
+     747
     ],
     [
      "core.dart",
-     960
+     963
     ],
     [
      "live.dart",
-     2394
+     2742
     ]
    ]
   },
   {
    "dir": "lib/screens",
    "key": "screens",
-   "hash": "76f5f8a",
+   "hash": "b023ea2",
    "owner": "OA",
    "files": [
     [
      "alerts_screen.dart",
-     90
+     119
+    ],
+    [
+     "assistant_screen.dart",
+     439
     ],
     [
      "builder_screen.dart",
-     824
+     1004
     ],
     [
      "deals_screen.dart",
@@ -657,55 +701,99 @@ window.SA3AR = {
     ],
     [
      "login_screen.dart",
-     555
+     240
+    ],
+    [
+     "scanner_screen.dart",
+     758
     ],
     [
      "search_screen.dart",
-     517
+     508
     ],
     [
      "sources_screen.dart",
-     335,
-     "YN",
-     "e18f40e"
+     400
     ],
     [
      "welcome_screen.dart",
-     525,
-     "YN",
-     "e18f40e"
+     691
     ]
    ]
   },
   {
    "dir": "lib/widgets",
    "key": "widgets",
-   "hash": "6048c32",
+   "hash": "c22514c",
    "owner": "AS",
    "files": [
     [
+     "accent_picker.dart",
+     177
+    ],
+    [
+     "ai_orb.dart",
+     89
+    ],
+    [
      "app_scaffold.dart",
-     92
+     208
+    ],
+    [
+     "aurora.dart",
+     328,
+     "YN",
+     "a4e412c"
     ],
     [
      "bouncy_tap.dart",
-     69
+     81
+    ],
+    [
+     "delivery_locator.dart",
+     198
+    ],
+    [
+     "depth_transition.dart",
+     99
+    ],
+    [
+     "home_hero.dart",
+     656,
+     "YN",
+     "a4e412c"
     ],
     [
      "lang_toggle.dart",
      52
     ],
     [
+     "near_store.dart",
+     307
+    ],
+    [
+     "phone3d.dart",
+     393,
+     "YN",
+     "a4e412c"
+    ],
+    [
      "pill_chip.dart",
-     129
+     127
+    ],
+    [
+     "portal_reveal.dart",
+     378,
+     "YN",
+     "a4e412c"
     ],
     [
      "product_card.dart",
-     413
+     465
     ],
     [
      "product_detail.dart",
-     950
+     1006
     ],
     [
      "stat_card.dart",
@@ -713,61 +801,103 @@ window.SA3AR = {
     ],
     [
      "theme_menu.dart",
-     44
+     93
     ]
    ]
   },
   {
    "dir": "lib",
    "key": "main",
-   "hash": "a99538e",
+   "hash": "494d8a5",
    "owner": "MR",
    "files": [
     [
      "main.dart",
-     81
+     148
     ]
    ]
   },
   {
-   "dir": "tests",
+   "dir": "test",
    "key": "tests",
-   "hash": "4ef523c",
+   "hash": "a4e412c",
    "owner": "YN",
    "files": [
     [
      "app_state_test.dart",
-     102
+     116
+    ],
+    [
+     "balance_test.dart",
+     11
     ],
     [
      "builder_test.dart",
-     254
+     396
+    ],
+    [
+     "extract_test.dart",
+     186
+    ],
+    [
+     "fixtures/catalog.dart",
+     218
+    ],
+    [
+     "http_fetcher_test.dart",
+     48
+    ],
+    [
+     "live_stores_test.dart",
+     62
+    ],
+    [
+     "location_test.dart",
+     23
+    ],
+    [
+     "near_store_test.dart",
+     20
+    ],
+    [
+     "price_engine_test.dart",
+     613
+    ],
+    [
+     "share_build_test.dart",
+     39
+    ],
+    [
+     "store_timeout_test.dart",
+     53
+    ],
+    [
+     "theme_test.dart",
+     35
     ],
     [
      "ui_test.dart",
-     224
+     270
     ],
     [
      "widget_test.dart",
      15
+    ]
+   ]
+  },
+  {
+   "dir": "supabase",
+   "key": "supabase",
+   "hash": "494d8a5",
+   "owner": "MR",
+   "files": [
+    [
+     "functions/ai/index.ts",
+     211
     ],
     [
-     "price_engine_test.dart",
-     507,
-     "MR",
-     "053aa81"
-    ],
-    [
-     "live_stores_test.dart",
-     46,
-     "MR",
-     "053aa81"
-    ],
-    [
-     "fixtures/catalog.dart",
-     219,
-     "MR",
-     "053aa81"
+     "migrations/20261205000000_init.sql",
+     41
     ]
    ]
   }
@@ -823,7 +953,7 @@ window.SA3AR = {
    "i": "H",
    "status": "open",
    "happened": true,
-   "handled": "Coding started 3 days early; docs pulled forward; buffer in use. M2 +5 d, M3 holds."
+   "handled": "Coding started 3 days early; docs pulled forward; buffer in use. M2 +2 d (feature-complete 8 Dec), M3 holds."
   },
   {
    "id": "R5",
@@ -860,9 +990,9 @@ window.SA3AR = {
    "resp": "Reduce",
    "p": "M",
    "i": "H",
-   "status": "open",
+   "status": "partly",
    "happened": true,
-   "handled": "Push full project, rename tests/ to test/, README run steps, git CLI with branches and pull requests."
+   "handled": "pubspec.yaml back on 4 Dec and tests moved to test/ on 8 Dec. Still web uploads with no branches; README run steps to add."
   },
   {
    "id": "R8",
@@ -875,7 +1005,7 @@ window.SA3AR = {
    "i": "M",
    "status": "partly",
    "happened": true,
-   "handled": "File deleted 30 minutes later. Key still in history: restrict it to the Android app + SHA-1."
+   "handled": "File deleted 30 minutes later and Firebase removed from the app on 8 Dec. Key still in history: restrict or delete it in the Firebase console."
   },
   {
    "id": "R9",
@@ -886,9 +1016,9 @@ window.SA3AR = {
    "resp": "Avoid",
    "p": "H",
    "i": "H",
-   "status": "open",
+   "status": "controlled",
    "happened": true,
-   "handled": "Re-planned: AI (AS), camera + GPS (OA, YN), Supabase (MH, MR), 5–10 Dec."
+   "handled": "All four pushed on 8 Dec (494d8a5, 00be2b6, b023ea2, c22514c). Checked on phones in the 11–14 Dec test run."
   },
   {
    "id": "R10",
@@ -899,9 +1029,9 @@ window.SA3AR = {
    "resp": "Reduce",
    "p": "H",
    "i": "H",
-   "status": "open",
+   "status": "controlled",
    "happened": null,
-   "handled": "Each member owns a folder in Git; each now builds one remaining feature with their own small commits."
+   "handled": "On 8 Dec every member pushed their own feature commit: AI, camera, GPS, tests and Supabase."
   },
   {
    "id": "R11",
@@ -914,7 +1044,7 @@ window.SA3AR = {
    "i": "M",
    "status": "controlled",
    "happened": true,
-   "handled": "Guest mode always works; app starts even if Firebase fails; clear error messages."
+   "handled": "Guest mode always works; the app starts even when Supabase is not configured; clear error messages."
   },
   {
    "id": "R12",
@@ -945,7 +1075,7 @@ window.SA3AR = {
   {
    "id": "R14",
    "title": "Free-tier limits change",
-   "cause": "We depend on Firebase / Supabase free tiers",
+   "cause": "We depend on the Supabase and Gemini free tiers",
    "event": "Quotas or pricing change",
    "effect": "Backend stops during the demo",
    "resp": "Transfer",
@@ -1081,9 +1211,18 @@ window.SA3AR = {
    "n": "Sprint 4",
    "d": "4 – 14 Dec",
    "g": "Close rubric gaps: AI, camera, GPS, Supabase; full test run",
-   "ev": [],
+   "ev": [
+    "9379641",
+    "494d8a5",
+    "b023ea2",
+    "a4e412c",
+    "c3765ff",
+    "c22514c",
+    "00be2b6"
+   ],
    "stage": "Build · Testing",
-   "done": false
+   "done": false,
+   "active": true
   },
   {
    "n": "Sprint 5",
@@ -1170,9 +1309,16 @@ window.SA3AR = {
   "e18f40e": "e18f40e844c51c36b5105b7f642fe2772e564ebf",
   "4ef523c": "4ef523cd53ac1670fd914c9b68cba6478295a9f5",
   "6048c32": "6048c325971c9e0b684297ed28a44cf3993318e3",
-  "6b2af39": "6b2af39789923fb5bb143a18814e2b9cca6d804e"
+  "6b2af39": "6b2af39789923fb5bb143a18814e2b9cca6d804e",
+  "9379641": "9379641de6aacb2cf261084b0dcc7b5983496533",
+  "494d8a5": "494d8a5d9d0929d679221e683ff93bb9532bc2ea",
+  "b023ea2": "b023ea2aa2f28991586bc4763619917ed03e6f06",
+  "a4e412c": "a4e412cd87f548582f5e49029c04666ff2679373",
+  "c3765ff": "c3765ffa441b69b15ad9257472e47df273b3d0c3",
+  "c22514c": "c22514cb5710950a3f372d44d3fe66ea902e2e50",
+  "00be2b6": "00be2b6f3b0c4c4740a4514ee414d580a7042d81"
  },
- "status": "2026-12-04",
+ "status": "2026-12-08",
  "finish": 54,
  "crit": [
   "A",

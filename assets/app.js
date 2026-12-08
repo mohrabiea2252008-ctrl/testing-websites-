@@ -201,7 +201,7 @@
     zone.addEventListener('mouseleave', () => { fc.style.setProperty('--ry', '0deg'); fc.style.setProperty('--rx', '0deg'); });
   }
   // hero 3D phone: spins beside the fee card from first paint; only stops while you are on another view or the browser tab is hidden
-  const SC = [['search', 'Store Price Scraper', 'live'], ['fees', 'Checkout Fee Calculator', 'live'], ['deal', 'AI Deal Radar', 'plan', 'AI planned'], ['scan', 'Camera & GPS Local Deals', 'plan', 'planned'], ['builder', 'PC Builder', 'live']];
+  const SC = [['search', 'Store Price Scraper', 'live'], ['fees', 'Checkout Fee Calculator', 'live'], ['deal', 'Sa3ar AI Assistant', 'live'], ['scan', 'Camera Scan & GPS', 'live'], ['builder', 'PC Builder', 'live']];
   $('#sc-list').innerHTML = SC.map(([k, n, st, tag], i) => `<button class="sc-chip ${st}" role="tab" data-k="${k}" aria-selected="${i === 0}"><i></i>${n}${tag ? ` <em>${tag}</em>` : ''}</button>`).join('');
   const stageEl = $('.hero-stage'), space = $('.space');
   const phone = window.Sa3arPhone.mountShowcase($('#showphone'), SC.map(x => x[0]), {
@@ -227,10 +227,10 @@
   const SLIP_NOTE = {
     A: 'Idea scoring ran one day over.', B: 'Customer interviews depended on other people’s time.', C: 'Deck finished 11 Nov, presented 12 Nov.',
     D: 'The MVP list was finalised together with the pitch deck.', E: 'Started 3 days early, then rewritten twice: out-of-stock and filter fixes (30 Nov), then the layered engine (2 Dec).',
-    F: 'Stores blocking bots forced retries, a WebView fallback and per-store caches.', G: 'Switched to Firebase Auth + Firestore on 1 Dec. Supabase is scheduled as change request CR2.',
+    F: 'Stores blocking bots forced retries, a WebView fallback and per-store caches.', G: 'Firebase Auth + Firestore on 1–2 Dec, then replaced by Supabase on 8 Dec (change request CR2).',
     H: 'First UI on 9 Nov; final screens split by owner on 2–3 Dec.', J: 'In-app alerts and the cloud watchlist are done; push notifications are not built.',
-    K: 'Not started. Scheduled 5–10 Dec (Ahmed Shalkamy).', L: 'Not started. Camera search (Omar Afifi) and GPS region (Youssef Naser) scheduled 5–9 Dec.',
-    M: '81 tests so far; full run on two phones 11–14 Dec.', N: 'Customer acceptance booked for 15–17 Dec.', O: 'Docs pulled forward to 4 Dec to protect the Week 12 date.' };
+    K: 'Pushed 8 Dec, two days inside the re-plan: Gemini behind a Supabase Edge Function (Mohamed), the AI client and tools (Mahmoud) and the chat screen (Omar).', L: 'Pushed 8 Dec: camera scanner (Omar) and GPS location with the delivery locator and closest store (Ahmed). The owners swapped from the re-plan.',
+    M: '101 tests in 14 files as of 8 Dec; full run on two phones 11–14 Dec.', N: 'Customer acceptance booked for 15–17 Dec.', O: 'Docs pulled forward to 4 Dec to protect the Week 12 date.' };
   const RANGE = [day('2026-10-26'), day('2026-12-27')];
   const pct = iso => ((day(iso) - RANGE[0]) / (RANGE[1] - RANGE[0]) * 100).toFixed(2);
   const rail = (s, f, style) => s && f ? `<i style="left:${pct(s)}%;width:${Math.max(1, pct(f) - pct(s) + 1.6)}%;${style}"></i>` : '';
@@ -251,7 +251,7 @@
         <dt>Actual</dt><dd>${a.as_ ? fmt(a.as_) + (a.est ? ' (est.)' : '') + ' → ' + (a.af ? fmt(a.af) : 'in progress') : 'not started'}</dd>
         ${a.ff ? `<dt>Forecast finish</dt><dd>${fmt(a.ff)}</dd>` : ''}
         <dt>Finish variance</dt><dd style="color:${a.slip > 0 ? 'var(--critical)' : 'var(--success)'}">${a.slip > 0 ? '+' : ''}${a.slip} days</dd>
-        <dt>Effort</dt><dd>${a.planH} h planned · ${a.actH} h so far (est.)</dd>
+        <dt>Effort</dt><dd>${a.planH} h planned · ${a.actH == null ? 'actual hours not logged' : a.actH + ' h so far (est.)'}</dd>
         <dt>Depends on</dt><dd>${a.preds.length ? a.preds.map(p => `<a href="#" data-act="${p}" style="color:var(--accent-ink)">${p} · ${esc(A[p].name.split(' (')[0])}</a>`).join('<br>') : 'Project start'}</dd></dl>
       <div class="d-sec"><h4>PERT estimate</h4><div class="math">
         O = <b>${a.O}</b> · M = <b>${a.M}</b> · P = <b>${a.P}</b> days<br>
@@ -266,10 +266,10 @@
 
   /* ============ OVERVIEW ============ */
   function renderOverview() {
-    const k = [['44', '', '', 'commits on GitHub, 28 Oct → 3 Dec'], ['5', '', '', 'contributors, each owning a folder'], ['81', '', '', 'automated tests in 6 files'],
-      ['33', '', '', 'store sources incl. Amazon EG & Noon EG'], ['54', '', 'd', 'planned critical path, 28 Oct → 20 Dec'], ['5', '+', 'd', 'MVP slip; Week 12 still holds']];
+    const k = [['51', '', '', 'commits on GitHub, 28 Oct → 8 Dec'], ['5', '', '', 'contributors, each owning a folder'], ['101', '', '', 'automated tests in 14 files'],
+      ['33', '', '', 'store sources incl. Amazon EG & Noon EG'], ['54', '', 'd', 'planned critical path, 28 Oct → 20 Dec'], ['2', '+', 'd', 'MVP slip; feature-complete 8 Dec']];
     $('#kpis').innerHTML = k.map(([n, p, s, l], i) => `<div class="card kpi hover${i === 5 ? ' crit' : ''}" style="--i:${i}"><b data-count="${n}" data-prefix="${p}" data-suffix="${s}">0</b><span>${l}</span></div>`).join('');
-    const stack = [['Flutter · Dart', 1], ['Firebase Auth + Firestore', 1], ['Google Sign-In', 1, 'Google API'], ['Google Fonts', 1, 'Google API'], ['Supabase', 0, 'CR2'], ['AI deal assistant', 0, 'K'], ['Camera search', 0, 'L'], ['GPS delivery region', 0, 'L']];
+    const stack = [['Flutter · Dart', 1], ['Supabase Auth + Postgres', 1], ['Google Sign-In', 1, 'Google API'], ['Google Fonts', 1, 'Google API'], ['Sa3ar AI', 1, 'Gemini'], ['Camera scan', 1, 'L'], ['GPS delivery region', 1, 'L']];
     const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>';
     const nav = (v, t, big, s) => `<div class="card click nav-card c3" data-go="${v}" role="link" tabindex="0"><div><div class="label">${t}</div><div class="big">${big}</div><p style="margin-top:6px">${s}</p></div><div class="go"><span>Open view</span>${arrow}</div></div>`;
     $('#charter').innerHTML = `
@@ -282,14 +282,14 @@
         <li>Present plan vs actual in ten minutes at Week 12 (M3, 21 Dec).</li></ol></div>
       <div class="card c4" style="--i:2"><div class="label">Scope · in</div><p>Live search incl. Amazon EG &amp; Noon EG · fee breakdown for 5 payment methods · verified-seller badge · alerts, watchlist &amp; price history · Google login + guest · Arabic/English · light/dark</p>
         <div class="label" style="margin-top:16px">Scope · out</div><p>Buying inside the app · iOS release · WhatsApp premium alerts · server-side scrapers</p></div>
-      <div class="card c4" style="--i:3"><div class="label">Tech stack <span style="display:flex;gap:10px;font-size:11.5px"><span><i class="dot ok"></i> live</span><span><i class="dot hollow"></i> 5–10 Dec</span></span></div>
+      <div class="card c4" style="--i:3"><div class="label">Tech stack <span style="display:flex;gap:10px;font-size:11.5px"><span><i class="dot ok"></i> in the app, 8 Dec</span></span></div>
         <div class="chips">${stack.map(([n, live, t]) => `<span class="chip"><i class="dot ${live ? 'ok' : 'hollow'}"></i>${n}${t ? ` <em>${t}</em>` : ''}</span>`).join('')}</div></div>
       <div class="card c4" style="--i:4"><div class="label">Success criteria</div><ol class="ol" style="font-size:13.5px">
         <li>Final price matches checkout within the agreed tolerance.</li><li>Cached results in under 1 s; refresh never freezes the UI.</li>
         <li>Out-of-stock offers never shown as best price.</li><li>All rubric features live on an Android phone.</li><li>Real customer signs off the acceptance test.</li></ol></div>
       ${nav('schedule', 'Schedule & PERT', '+13 d', 'Biggest slip: the price engine, rewritten twice.')}
       ${nav('critical', 'Critical path & architecture', '54 days', 'A → B → C → E → H → J → M → N → O')}
-      ${nav('team', 'Team & Git', '44 commits', 'Five contributors, each owning a folder.')}
+      ${nav('team', 'Team & Git', '51 commits', 'Five contributors, each owning a folder.')}
       ${nav('risks', 'Risks & SDLC', '14 risks', 'Cause → event → effect, reviewed every two weeks.')}`;
     $$('#charter .nav-card').forEach(c => c.addEventListener('keydown', e => { if (e.key === 'Enter') show(c.dataset.go); }));
     $$('#charter>*').forEach((c, i) => c.style.setProperty('--i', i));
@@ -359,7 +359,7 @@
         dia(x(m.plan) + PX / 2, 'var(--planned)', 'none');
         dia(x(m.act) + PX / 2, m.fc ? 'var(--surface-1)' : 'var(--accent)', 'var(--accent)');
         const sl = (day(m.act) - day(m.plan)) / 864e5;
-        svgEl('text', { x: Math.max(x(m.plan), x(m.act)) + PX + 10, y: y + 17, 'font-size': 10.5, class: 'mono', fill: sl > 0 ? 'var(--critical)' : 'var(--ink-3)' }, g).textContent = sl > 0 ? `+${sl}d forecast` : (m.fc ? 'on time · forecast' : 'on time');
+        svgEl('text', { x: Math.max(x(m.plan), x(m.act)) + PX + 10, y: y + 17, 'font-size': 10.5, class: 'mono', fill: sl > 0 ? 'var(--critical)' : 'var(--ink-3)' }, g).textContent = sl > 0 ? `+${sl}d ${m.fc ? 'forecast' : 'actual'}` : (m.fc ? 'on time · forecast' : 'on time');
         bindTip(g, `<b>${m.id} · ${esc(m.name)}</b><br>Planned ${fmt(m.plan)} · ${m.fc ? 'forecast' : 'actual'} ${fmt(m.act)}`);
       }
     });
@@ -435,22 +435,22 @@
     const arch = $('#arch');
     const tree = Object.fromEntries(D.tree.map(t => [t.key, t]));
     const L = [
-      { id: 'main', x: 20, y: 172, t: 'main.dart', s: 'entry · Firebase init', key: 'main' },
-      { id: 'screens', x: 214, y: 172, t: 'screens/', s: '7 screens', key: 'screens' },
-      { id: 'widgets', x: 408, y: 172, t: 'widgets/', s: '8 reusable widgets', key: 'widgets' },
-      { id: 'core', x: 602, y: 172, t: 'core/', s: 'state · theme · strings', key: 'core' },
+      { id: 'main', x: 20, y: 172, t: 'main.dart', s: 'entry · Supabase init', key: 'main' },
+      { id: 'screens', x: 214, y: 172, t: 'screens/', s: '9 screens', key: 'screens' },
+      { id: 'widgets', x: 408, y: 172, t: 'widgets/', s: '17 widgets', key: 'widgets' },
+      { id: 'core', x: 602, y: 172, t: 'core/', s: 'state · AI · cloud · GPS', key: 'core' },
       { id: 'engine', x: 796, y: 82, t: 'engine/', s: 'fees · live fetch · builder', key: 'engine' },
       { id: 'data', x: 796, y: 268, t: 'data/', s: 'models · repository', key: 'data' },
       { id: 'stores', x: 992, y: 20, t: 'Store websites', s: 'http · html · WebView', ext: 1 },
       { id: 'prefs', x: 992, y: 124, t: 'Device cache', s: 'shared_preferences', ext: 1 },
-      { id: 'fs', x: 992, y: 228, t: 'Cloud Firestore', s: 'watchlist · history', ext: 1 },
-      { id: 'auth', x: 992, y: 332, t: 'Firebase Auth', s: 'Google Sign-In', ext: 1 }];
+      { id: 'fs', x: 992, y: 228, t: 'Supabase', s: 'tables · AI function', ext: 1 },
+      { id: 'auth', x: 992, y: 332, t: 'Supabase Auth', s: 'Google Sign-In', ext: 1 }];
     const NWa = 166, NHa = 64;
     const byId = Object.fromEntries(L.map(n => [n.id, n]));
-    const E = [['main', 'screens', 'welcome_screen'], ['main', 'widgets', 'app_scaffold'], ['main', 'core', 'app_state, theme'], ['main', 'auth', 'Firebase.initializeApp'],
+    const E = [['main', 'screens', 'welcome_screen'], ['main', 'widgets', 'app_scaffold'], ['main', 'core', 'app_state, theme'], ['main', 'auth', 'Supabase.initialize'],
       ['screens', 'widgets', 'product_card, pill_chip …'], ['screens', 'core', 'app_state, strings, theme'], ['screens', 'engine', 'builder, core'], ['screens', 'data', 'models'], ['screens', 'auth', 'Google Sign-In'],
       ['widgets', 'screens', 'app_scaffold → 5 screens'], ['widgets', 'core', 'app_state, theme'], ['widgets', 'engine', 'builder'], ['widgets', 'data', 'models'],
-      ['core', 'engine', 'core, live, builder'], ['core', 'data', 'models'], ['core', 'prefs', 'saved settings'],
+      ['core', 'engine', 'core, live, builder'], ['core', 'data', 'models'], ['core', 'prefs', 'saved settings'], ['core', 'fs', 'ai, cloud'],
       ['engine', 'stores', 'live.dart'], ['engine', 'prefs', '72 h price cache'], ['data', 'fs', 'sa3ar_repository'], ['data', 'auth', 'current user']];
     const W2 = 1170, H2 = 420;
     arch.setAttribute('viewBox', `0 0 ${W2} ${H2}`); arch.style.minWidth = '1000px';
@@ -508,8 +508,12 @@
     ['35d2572', 'MR', '9 Nov', 'Price engine, catalog and search', ['engine', 'main']], ['fcb518b', 'MR', '30 Nov', 'Engine rewrite + engine tests', ['engine']],
     ['a99538e', 'MR', '2 Dec', 'engine/, data/, main.dart', ['engine', 'data', 'main']], ['053aa81', 'MR', '2 Dec', 'Engine tests + fixtures', ['tests']],
     ['3782af1', 'MH', '2 Dec', 'core/: state, theme, strings', ['core']], ['76f5f8a', 'OA', '3 Dec', '5 screens', ['screens']],
-    ['e18f40e', 'YN', '3 Dec', 'Welcome + Sources screens', ['screens']], ['4ef523c', 'YN', '3 Dec', 'App, builder, UI tests', ['tests']], ['6048c32', 'AS', '3 Dec', '8 widgets', ['widgets']]];
-  const FOLDERS = ['main', 'core', 'data', 'engine', 'screens', 'widgets', 'tests'];
+    ['e18f40e', 'YN', '3 Dec', 'Welcome + Sources screens', ['screens']], ['4ef523c', 'YN', '3 Dec', 'App, builder, UI tests', ['tests']], ['6048c32', 'AS', '3 Dec', '8 widgets', ['widgets']],
+    ['9379641', 'MR', '4 Dec', 'pubspec.yaml restored', ['main']], ['494d8a5', 'MR', '8 Dec', 'Engine rework, Supabase AI function + tables', ['engine', 'data', 'main', 'supabase']],
+    ['b023ea2', 'OA', '8 Dec', 'AI assistant + camera scanner screens', ['screens']], ['a4e412c', 'YN', '8 Dec', '101 tests in test/, theme + hero widgets', ['tests', 'core', 'widgets']],
+    ['c3765ff', 'MR', '8 Dec', 'Old tests/ folder removed', ['tests']], ['c22514c', 'AS', '8 Dec', 'GPS locator, closest store, AI orb', ['widgets', 'core']],
+    ['00be2b6', 'MH', '8 Dec', 'AI client + tools, Supabase cloud sync', ['core']]];
+  const FOLDERS = ['main', 'core', 'data', 'engine', 'screens', 'widgets', 'tests', 'supabase'];
   function openMember(key) {
     const m = M[key];
     const mine = COMMITS.filter(c => c[1] === key);
@@ -517,19 +521,19 @@
     const html = `
       <div style="display:flex;gap:14px;align-items:center"><div class="avatar" style="width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font:600 15px var(--mono);background:var(--accent-soft);color:var(--accent-ink)">${key}</div>
         <div><a class="mono" style="color:var(--accent-ink);text-decoration:none" href="https://github.com/${m.handle}" target="_blank" rel="noopener">@${m.handle}</a><div style="color:var(--ink-3);font-size:13.5px">${esc(m.role)}</div></div></div>
-      <dl class="kv"><dt>Commits</dt><dd>${m.commits}</dd><dt>Lines added</dt><dd>${m.lines.toLocaleString()}</dd><dt>Folders</dt><dd class="mono">${folders.map(f => f === 'main' ? 'lib/main.dart' : f === 'tests' ? 'tests/' : 'lib/' + f + '/').join(' · ')}</dd><dt>Owns next</dt><dd>${esc(m.next)}</dd></dl>
+      <dl class="kv"><dt>Commits</dt><dd>${m.commits}</dd><dt>Lines added</dt><dd>${m.lines.toLocaleString()}</dd><dt>Folders</dt><dd class="mono">${folders.map(f => f === 'main' ? 'lib/main.dart' : f === 'tests' ? 'test/' : f === 'supabase' ? 'supabase/' : 'lib/' + f + '/').join(' · ')}</dd><dt>Owns next</dt><dd>${esc(m.next)}</dd></dl>
       <div class="d-sec"><h4>What they built</h4><p style="margin:0;color:var(--ink-2)">${esc(m.built)}</p></div>
       <div class="d-sec"><h4>Commits</h4><table class="table">${mine.map(c => `<tr><td>${hashLink(c[0])}</td><td class="m" style="color:var(--ink-3)">${c[2]}</td><td>${esc(c[3])}</td></tr>`).join('')}${key === 'MR' ? '<tr><td colspan="3" class="note">+ 35 more: repo setup, uploads and clean-ups (28 Oct – 2 Dec)</td></tr>' : ''}</table></div>`;
     openDrawer({ kicker: 'Contributor', title: m.name + (m.alias ? ` “${m.alias}”` : ''), html });
   }
   function renderTeam() {
     const svg = $('#graph');
-    const W = 1170, H = 492, colX = [20, 450, 880], nw = [230, 200, 270];
+    const W = 1170, H = Math.max(492, 36 + COMMITS.length * 46 + 12), colX = [20, 450, 880], nw = [230, 200, 270];
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.minWidth = '980px';
     const pos = {};
-    D.members.forEach((m, i) => pos['m:' + m.key] = [colX[0], 40 + i * 86, 56]);
-    FOLDERS.forEach((f, i) => pos['f:' + f] = [colX[1], 36 + i * 64, 44]);
-    COMMITS.forEach((c, i) => pos['c:' + c[0]] = [colX[2], 36 + i * 50, 38]);
+    D.members.forEach((m, i) => pos['m:' + m.key] = [colX[0], 40 + i * ((H - 96) / (D.members.length - 1)), 56]);
+    FOLDERS.forEach((f, i) => pos['f:' + f] = [colX[1], 36 + i * ((H - 84) / (FOLDERS.length - 1)), 44]);
+    COMMITS.forEach((c, i) => pos['c:' + c[0]] = [colX[2], 36 + i * 46, 38]);
     const links = [];
     COMMITS.forEach(c => c[4].forEach(f => { links.push(['m:' + c[1], 'f:' + f, c[1]]); links.push(['f:' + f, 'c:' + c[0], c[1]]); }));
     const uniq = [...new Map(links.map(l => [l.join('|'), l])).values()];
@@ -590,22 +594,22 @@
         <div class="files"><div>${d.files.map(f => `<div class="file"><span>${f[0]}${f[2] ? ` <span class="ini">${f[2]}</span>` : ''}</span><span>${f[1]}</span></div>`).join('')}</div></div>`;
     }).join('');
     $$('#tree .dir').forEach(d => { const go = e => { if (e.target.closest('a')) return; const o = d.classList.toggle('open'); d.setAttribute('aria-expanded', o); }; d.addEventListener('click', go); d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
-    $('#git-kv').innerHTML = `<dt>Repository</dt><dd class="mono" style="font-size:12.5px">mohrabiea2252008-ctrl/Sa3ar</dd><dt>Commits</dt><dd>44 · 28 Oct → 3 Dec</dd><dt>Authors</dt><dd>5</dd><dt>Dart today</dt><dd>33 files · ~11,800 lines</dd><dt>Tests</dt><dd>81 cases in 6 files</dd>`;
+    $('#git-kv').innerHTML = `<dt>Repository</dt><dd class="mono" style="font-size:12.5px">mohrabiea2252008-ctrl/Sa3ar</dd><dt>Commits</dt><dd>51 · 28 Oct → 8 Dec</dd><dt>Authors</dt><dd>5</dd><dt>Dart today</dt><dd>58 files · ~18,500 lines</dd><dt>Tests</dt><dd>101 cases in 14 files</dd>`;
   }
 
   /* ============ RISKS & SDLC ============ */
   const ST = { open: ['Open', 'crit'], partly: ['Partly handled', 'warn'], closed: ['Closed', 'ok'], controlled: ['Controlled', 'ok'], watching: ['Watching', ''] };
   function openRisk(id) {
     const r = D.risks.find(x => x.id === id);
-    openDrawer({ kicker: `Risk ${r.id} · reviewed 4 Dec`, title: r.title, html: `
+    openDrawer({ kicker: `Risk ${r.id} · reviewed 8 Dec`, title: r.title, html: `
       <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="resp ${r.resp}">${r.resp}</span><span class="pill"><i class="dot ${ST[r.status][1]}"></i>${ST[r.status][0]}</span><span class="pill">P ${r.p} · I ${r.i}</span><span class="pill ${r.happened === true ? 'crit' : ''}">${r.happened === true ? 'Happened' : r.happened === false ? 'Not yet' : 'Partly happened'}</span></div>
       <div class="d-sec"><h4>Cause → event → effect</h4><dl class="kv"><dt>Cause</dt><dd>${esc(r.cause)}</dd><dt>Event</dt><dd>${esc(r.event)}</dd><dt>Effect</dt><dd>${esc(r.effect)}</dd></dl></div>
       <div class="d-sec"><h4>Response &amp; how it was handled</h4><p style="margin:0;color:var(--ink-2)">${esc(r.handled)}</p></div>
-      <p class="note">Full bi-weekly history (12 Nov · 26 Nov · 4 Dec) is in 06_Risk_List.pdf in the PDF vault.</p>` });
+      <p class="note">Bi-weekly history (12 Nov · 26 Nov · 4 Dec) is in 06_Risk_List.pdf; the 8 Dec update is on this page only in the PDF vault.</p>` });
   }
   function renderRisks() {
     $('#sprints').innerHTML = D.sprints.map((s, i) => `
-      <div class="card sprint click${s.done ? '' : ' todo'}" data-s="${i}" role="button" tabindex="0" style="--i:${i}"><div class="top"><span class="mono" style="font-size:11.5px;color:var(--ink-3)">${s.d}</span>${s.done ? '<span class="pill ok">done</span>' : '<span class="pill">planned</span>'}</div>
+      <div class="card sprint click${s.done ? '' : ' todo'}" data-s="${i}" role="button" tabindex="0" style="--i:${i}"><div class="top"><span class="mono" style="font-size:11.5px;color:var(--ink-3)">${s.d}</span>${s.done ? '<span class="pill ok">done</span>' : s.active ? '<span class="pill accent">in progress</span>' : '<span class="pill">planned</span>'}</div>
         <h3>${s.n}</h3><div class="stage">${s.stage}</div><p>${s.g}</p><div class="hashes">${s.ev.map(hashLink).join('')}</div></div>`).join('');
     $$('.sprint').forEach(c => { c.addEventListener('click', e => { if (!e.target.closest('a')) openSprint(+c.dataset.s); }); c.addEventListener('keydown', e => { if (e.key === 'Enter') openSprint(+c.dataset.s); }); });
     $('#risks').innerHTML = D.risks.map(r => `
@@ -658,14 +662,14 @@
       how: ['Type in Search, e.g. “RTX 4060”. Saved prices show instantly; the list re-ranks as each store answers.', 'Filter by category, store, verified sellers or discount; sort by price or discount.', 'Out-of-stock listings are hidden automatically, so the top result is one you can buy.'] },
     { k: 'fees', t: 'See the real checkout price', st: ['live', 'Live in app'], sum: 'Pick how you will pay and every price becomes base + payment fee + delivery − promo.',
       how: ['Choose Card, Fawry, InstaPay, Vodafone Cash or Installments / ValU in the payment pills.', 'Open a product for its Price breakdown. Change the delivery region and it reprices.', 'Fees and delivery are estimates; edit them in the Sources tab. VAT 14% is already in store prices.'] },
-    { k: 'deal', t: 'Know if it is a real deal', st: ['mixed', 'Deal Score live · AI planned'], sum: 'Sa3ar records each product’s best price over time and labels the current one.',
-      how: ['Open a product to see Price history and its Deal Score: all-time low, great deal, fair or inflated.', 'The Deals tab ranks the biggest drops since the last reading.', 'Tap the bell to set an alert. An AI deal advisor that explains the verdict is planned for Sprint 4 (K).'] },
-    { k: 'scan', t: 'Scan a box, find your nearest deal', st: ['plan', 'Planned · Sprint 4'], sum: 'Point the camera at a barcode or receipt to search, and let GPS set the delivery region.',
-      how: ['Not built yet: camera search is owned by Omar Afifi, GPS region by Youssef Naser (L, 5–9 Dec).', 'Today you type the product name and pick your delivery region by hand.', 'Delivery estimates already change by region: Cairo/Giza, Alexandria, Delta, Upper Egypt.'] },
-    { k: 'builder', t: 'Build a PC, in light or dark', st: ['mixed', 'Builder live · Supabase planned'], sum: 'Generate a compatible build for your budget, then split it across stores if that saves money.',
-      how: ['Open Build, pick Gaming, Work or Cybersecurity, set a budget and tap Generate build.', 'Every part is checked: CPU socket, DDR generation, PSU wattage with 40% headroom, GPU length vs case.', 'Switch light / dark / system in the theme menu and English / العربية with the language toggle. Cloud sync runs on Firebase today; Supabase is planned (CR2).'] }];
+    { k: 'deal', t: 'Know if it is a real deal', st: ['live', 'Live in app'], sum: 'Sa3ar records each product’s best price over time and labels the current one.',
+      how: ['Open a product to see Price history and its Deal Score: all-time low, great deal, fair or inflated.', 'The Deals tab ranks the biggest drops since the last reading.', 'Tap the bell to set an alert, or ask Sa3ar AI: it searches the live catalog, compares offers delivered to your governorate and can set the alert for you.'] },
+    { k: 'scan', t: 'Scan a box, find your nearest deal', st: ['live', 'Live in app'], sum: 'Photograph a product and Sa3ar finds it in the stores; GPS prices delivery for where you are.',
+      how: ['Open Scan and take a photo of the product. Sa3ar AI names it, finds the closest match and shows its cheapest delivered price.', 'Tap Delivery to you to locate with GPS. Sa3ar finds your governorate and reprices every delivery fee.', 'Location off? Pick your area by hand. Closest store shows the nearest tech area and opens each chain’s branches in Maps.'] },
+    { k: 'builder', t: 'Build a PC, in light or dark', st: ['live', 'Live in app'], sum: 'Generate a compatible build for your budget, then split it across stores if that saves money.',
+      how: ['Open Build, pick Gaming, Work or Cybersecurity, set a budget and tap Generate build.', 'Every part is checked: CPU socket, DDR generation, PSU wattage with 40% headroom, GPU length vs case.', 'Switch light / dark / system in the theme menu and English / العربية with the language toggle. Signed in, your watchlist and price history sync through Supabase.'] }];
   const FAQ = [
-    ['Do I need an account?', 'No. Tap <b>Browse as guest</b> and everything works. Sign in with Google or your phone number to sync your watchlist; anything you saved as a guest is uploaded when you sign in.'],
+    ['Do I need an account?', 'No. Tap <b>Browse as guest</b> and everything works. Sign in with Google to sync your watchlist; anything you saved as a guest is uploaded when you sign in.'],
     ['A store says “Could not reach this store”. What now?', 'Some stores block automated requests or time out. Sa3ar retries with back-off, falls back to a hidden browser, and keeps showing that store’s last prices for up to 72 hours. Open the <b>Sources</b> tab to see which stores are working. You only see <code>Offline - showing saved prices</code> when every store fails.'],
     ['Why did a product disappear from the list?', 'It went out of stock. Sa3ar reads stock flags from the store page and hides those listings, so they never appear as the best price. The Sources tab counts them under <code>Out of stock hidden</code>.'],
     ['How accurate are the fees and delivery?', 'They are estimates per payment method and region, not quotes. Store prices already include VAT 14%. You can edit a store’s delivery fee and free-delivery threshold in Sources. We are checking ten products against real checkouts during acceptance.'],
@@ -726,8 +730,8 @@
     const s = D.sprints[i];
     const rows = s.ev.map(h => { const c = COMMIT_MSG[h]; return `<tr><td>${hashLink(h)}</td><td class="m" style="color:var(--ink-3)">${c ? c[2] : h === '583dde6' ? '28 Oct' : '12 Nov'}</td><td>${c ? esc(c[3]) + ' <span class="ini">' + c[1] + '</span>' : h === '583dde6' ? 'Initial commit' : 'Phase 1 pitch deck uploaded'}</td></tr>`; }).join('');
     openDrawer({ kicker: `${s.n} · ${s.d}`, title: s.g, html: `
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ${s.done ? 'ok' : ''}">${s.done ? 'done' : 'planned'}</span><span class="pill">${s.stage}</span></div>
-      <dl class="kv"><dt>Dates</dt><dd>${s.d}</dd><dt>SDLC stages</dt><dd>${s.stage}</dd><dt>Goal</dt><dd>${esc(s.g)}</dd><dt>Status</dt><dd>${s.done ? 'Delivered' : 'Planned in the baseline re-plan of 4 Dec'}</dd></dl>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ${s.done ? 'ok' : s.active ? 'accent' : ''}">${s.done ? 'done' : s.active ? 'in progress' : 'planned'}</span><span class="pill">${s.stage}</span></div>
+      <dl class="kv"><dt>Dates</dt><dd>${s.d}</dd><dt>SDLC stages</dt><dd>${s.stage}</dd><dt>Goal</dt><dd>${esc(s.g)}</dd><dt>Status</dt><dd>${s.done ? 'Delivered' : s.active ? 'Running: the rubric features landed 8 Dec; the full test run follows 11–14 Dec' : 'Planned in the baseline re-plan of 4 Dec'}</dd></dl>
       <div class="d-sec"><h4>Evidence in Git</h4>${rows ? `<table class="table">${rows}</table>` : '<p class="note">No commits yet; this sprint has not started.</p>'}</div>
       <p class="note">Stage-by-stage evidence is in 07_SDLC.pdf in the PDF vault.</p>` });
   }

@@ -1,5 +1,5 @@
 /* Sa3ar phone: app screens drawn from the real app's palette and UI strings (lib/core/strings.dart).
-   Prices on these screens are sample values; features not built yet carry a "Planned" tag. */
+   Prices on these screens are sample values; every feature shown is in the app as of 8 Dec. */
 (() => {
   'use strict';
   const PLANNED = t => `<span class="planned">● ${t}</span>`;
@@ -39,15 +39,15 @@
         <path class="l" d="M0,22 L30,26 L60,18 L90,30 L120,28 L150,44 L175,56 L200,60"/></svg></div>
         <div class="a-ln"><span>Current best price</span><span>EGP 14,480</span></div>
         <div class="a-ln"><span>Since last reading</span><span style="color:var(--a-green)">−12%</span></div></div>
-      <div class="a-card" style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="font-size:10.5px">AI Deal Advisor</span>${PLANNED('Planned · Sprint 4')}</div>
+      <div class="a-card" style="font-size:10.5px"><b style="display:block;margin-bottom:3px">Ask Sa3ar AI</b><span style="color:var(--a-mut)">“Is this a good price?” It compares every store, delivered to your governorate.</span></div>
       <div class="a-tag">Sample history · a point is saved every time the best price changes.</div>`,
     scan: () => `
       <div style="display:flex;justify-content:space-between;align-items:center"><div class="a-title">Scan to search</div></div>
-      <div style="margin:2px 0 8px">${PLANNED('Planned · Sprint 4 (L)')}</div>
+      <div class="a-sub">Photograph a product, Sa3ar AI finds it</div>
       <div class="a-view"><span class="bars"></span><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><span class="beam"></span></div>
       <div class="a-card" style="padding:8px"><div class="a-map"><span class="pin"></span></div>
         <div class="a-ln" style="margin-top:6px"><span>GPS delivery region</span><span>Cairo / Giza</span></div></div>
-      <div class="a-tag">Today: pick the delivery region by hand</div>`,
+      <div class="a-tag">Location off? Pick your area by hand</div>`,
     builder: () => `
       <div class="a-title">Best build for my budget</div>
       <div class="a-sub">Compatible parts from Egyptian stores, checked live.</div>
@@ -58,8 +58,7 @@
         <div class="a-check"><i></i>Recommended PSU: 650 W</div>
         <div class="a-check"><i></i>GPU (~240 mm) fits this case (up to ~330 mm)</div></div>
       <div class="a-card" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10.5px">Split across 3 stores</span><b style="font:700 11px var(--mono);color:var(--a-green)">saves 1,250</b></div>
-      <div class="a-card" style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="font-size:10px">Camera / GPS local deals</span>${PLANNED('Planned')}</div>
-      <div class="a-tag">Sample build · cloud sync on Firebase (Supabase planned, CR2)</div>`
+      <div class="a-tag">Sample build · syncs through Supabase when signed in</div>`
   };
 
   function screenEl(order, { dark = false } = {}) {
