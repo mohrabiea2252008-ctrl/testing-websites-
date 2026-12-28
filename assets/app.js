@@ -225,12 +225,14 @@
 
   /* ============ activity drawer (shared by Gantt, PERT table, network) ============ */
   const SLIP_NOTE = {
-    A: 'Idea scoring ran one day over.', B: 'Customer interviews depended on other people’s time.', C: 'Deck finished 11 Nov, presented 12 Nov.',
-    D: 'The MVP list was finalised together with the pitch deck.', E: 'Started 3 days early, then rewritten twice: out-of-stock and filter fixes (30 Nov), then the layered engine (2 Dec).',
-    F: 'Stores blocking bots forced retries, a WebView fallback and per-store caches.', G: 'Firebase Auth + Firestore on 1–2 Dec, then replaced by Supabase on 8 Dec (change request CR2).',
-    H: 'First UI on 9 Nov; final screens split by owner on 2–3 Dec.', J: 'In-app alerts and the cloud watchlist are done; push notifications are not built.',
-    K: 'Pushed 8 Dec, two days inside the re-plan: Gemini behind a Supabase Edge Function (Mohamed), the AI client and tools (Mahmoud) and the chat screen (Omar).', L: 'Pushed 8 Dec: camera scanner (Omar) and GPS location with the delivery locator and closest store (Ahmed). The owners swapped from the re-plan.',
-    M: '101 tests in 14 files as of 8 Dec; full run on two phones 11–14 Dec.', N: 'Customer acceptance booked for 15–17 Dec.', O: 'Docs pulled forward to 4 Dec to protect the Week 12 date.' };
+    A: 'Idea scoring ran one day over.', B: 'Customer interviews depended on other people’s time; the brief was still presented on 11 Nov, as planned.', C: 'The MVP list was finalised together with the pitch deck.',
+    D: 'Took 19 days against 7 at worst, because design kept going while the screens were built.', E: 'The biggest slip on the critical path. A third of the stores answered plain requests with bot checks, so we built retries, a hidden WebView and per-store caches.',
+    F: 'Started 10 days early, alongside E instead of after it. That fast-tracking (decision D4) is what held the rehearsal date.', G: 'Firebase came first, then Supabase replaced it for one free backend with row-level security (CR-1).',
+    H: 'Final screens were split by owner on 2–3 Dec and reworked on 8 Dec.', I: 'Ran next to E and F during the whole-team integration week.', J: 'Finished 5 days early in the integration week of 2–8 Dec.',
+    K: 'Gemini and Maps were done on 8 Dec. Google Sign-In waited for its OAuth client, published on 21 Dec.', L: 'Camera and GPS both landed on 8 Dec, 3 days early.', M: 'In-app alerts and the cloud watchlist are done. Push and WhatsApp alerts were deferred (CR-3).',
+    N: 'Dark mode and Arabic were done on 8 Dec. Landscape got its own layout on 21 Dec, after tutor feedback.', O: 'Tests kept growing with the app, so this ran until the last build instead of five days.',
+    P: 'A full audit on 20 Dec found more to fix. The list closed at 126 bugs, all fixed, 4 days after plan.', Q: 'Report, risk log and plan were updated all the way through, so this shows 39 days for 8 days of planned work.',
+    S: 'The session was planned for 19 Dec. Its result has not been written down, so we do not count it as passed.', R: 'Two timed runs and the Week 12 rehearsal, planned for 23 Dec.' };
   const RANGE = [day('2026-10-26'), day('2026-12-27')];
   const pct = iso => ((day(iso) - RANGE[0]) / (RANGE[1] - RANGE[0]) * 100).toFixed(2);
   const rail = (s, f, style) => s && f ? `<i style="left:${pct(s)}%;width:${Math.max(1, pct(f) - pct(s) + 1.6)}%;${style}"></i>` : '';
@@ -239,19 +241,19 @@
     const fin = a.af || a.ff;
     const html = `
       <div style="display:flex;gap:6px;flex-wrap:wrap">${a.crit ? '<span class="pill crit">Critical path</span>' : `<span class="pill">Slack ${a.slack} d</span>`}
-        <span class="pill ${a.state.startsWith('done') ? 'ok' : a.state === 'not started' ? '' : 'accent'}">${esc(a.state)}</span>
-        ${a.slip > 0 ? `<span class="pill crit">+${a.slip} d late</span>` : `<span class="pill ok">${a.slip === 0 ? 'on time' : a.slip + ' d early'}</span>`}</div>
+        <span class="pill ${a.state.startsWith('done') ? 'ok' : a.state === 'not recorded' ? 'warn' : 'accent'}">${esc(a.state)}</span>
+        ${a.slip == null ? '' : a.slip > 0 ? `<span class="pill crit">+${a.slip} d late</span>` : `<span class="pill ok">${a.slip === 0 ? 'on plan' : -a.slip + ' d early'}</span>`}</div>
       <div class="d-sec"><h4>Planned vs actual</h4><div class="compare">
         <div class="row"><span>Planned</span><span class="rail">${rail(a.ps, a.pf, 'background:var(--planned)')}</span></div>
         <div class="row"><span>Actual</span><span class="rail">${rail(a.as_, a.af || (a.as_ ? D.status : null), 'background:var(--accent)')}${!a.af && a.ff ? rail(a.as_ ? D.status : a.fs, a.ff, 'background:repeating-linear-gradient(45deg,var(--accent) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--accent)') : ''}</span></div>
-        <div class="row"><span></span><span class="mono" style="display:flex;justify-content:space-between;font-size:11px"><span>26 Oct</span><span>4 Dec</span><span>27 Dec</span></span></div></div></div>
+        <div class="row"><span></span><span class="mono" style="display:flex;justify-content:space-between;font-size:11px"><span>26 Oct</span><span>26 Nov</span><span>27 Dec</span></span></div></div></div>
       <dl class="kv">
         <dt>Owner</dt><dd>${esc(a.owner.replace(/\b(MR|MH|OA|YN|AS)\b/g, k => M[k].name))}</dd>
         <dt>Planned</dt><dd>${fmt(a.ps)} → ${fmt(a.pf)} · ${a.E} d</dd>
-        <dt>Actual</dt><dd>${a.as_ ? fmt(a.as_) + (a.est ? ' (est.)' : '') + ' → ' + (a.af ? fmt(a.af) : 'in progress') : 'not started'}</dd>
+        <dt>Actual</dt><dd>${a.as_ ? fmt(a.as_) + (a.est ? ' (est.)' : '') + ' → ' + (a.af ? fmt(a.af) + ' · ' + ((day(a.af) - day(a.as_)) / 864e5 + 1).toFixed(0) + ' d' : 'in progress') : a.state === 'forecast' ? 'planned for 23 Dec' : 'no result recorded'}</dd>
         ${a.ff ? `<dt>Forecast finish</dt><dd>${fmt(a.ff)}</dd>` : ''}
-        <dt>Finish variance</dt><dd style="color:${a.slip > 0 ? 'var(--critical)' : 'var(--success)'}">${a.slip > 0 ? '+' : ''}${a.slip} days</dd>
-        <dt>Effort</dt><dd>${a.planH} h planned · ${a.actH == null ? 'actual hours not logged' : a.actH + ' h so far (est.)'}</dd>
+        <dt>Finish variance</dt><dd style="color:${a.slip > 0 ? 'var(--critical)' : 'var(--success)'}">${a.slip == null || a.state === 'forecast' ? 'not recorded' : (a.slip > 0 ? '+' : '') + a.slip + ' days'}</dd>
+        <dt>Effort</dt><dd>${a.planH == null ? 'not logged per activity' : `${a.planH} h planned · ${a.actH} h logged to 13 Dec`}</dd>
         <dt>Depends on</dt><dd>${a.preds.length ? a.preds.map(p => `<a href="#" data-act="${p}" style="color:var(--accent-ink)">${p} · ${esc(A[p].name.split(' (')[0])}</a>`).join('<br>') : 'Project start'}</dd></dl>
       <div class="d-sec"><h4>PERT estimate</h4><div class="math">
         O = <b>${a.O}</b> · M = <b>${a.M}</b> · P = <b>${a.P}</b> days<br>
@@ -266,31 +268,34 @@
 
   /* ============ OVERVIEW ============ */
   function renderOverview() {
-    const k = [['51', '', '', 'commits on GitHub, 28 Oct → 8 Dec'], ['5', '', '', 'contributors, each owning a folder'], ['101', '', '', 'automated tests in 14 files'],
-      ['33', '', '', 'store sources incl. Amazon EG & Noon EG'], ['54', '', 'd', 'planned critical path, 28 Oct → 20 Dec'], ['2', '+', 'd', 'MVP slip; feature-complete 8 Dec']];
-    $('#kpis').innerHTML = k.map(([n, p, s, l], i) => `<div class="card kpi hover${i === 5 ? ' crit' : ''}" style="--i:${i}"><b data-count="${n}" data-prefix="${p}" data-suffix="${s}">0</b><span>${l}</span></div>`).join('');
-    const stack = [['Flutter · Dart', 1], ['Supabase Auth + Postgres', 1], ['Google Sign-In', 1, 'Google API'], ['Google Fonts', 1, 'Google API'], ['Sa3ar AI', 1, 'Gemini'], ['Camera scan', 1, 'L'], ['GPS delivery region', 1, 'L']];
+    const k = [['55', '', '', 'commits on GitHub, 28 Oct → 23 Dec'], ['5', '', '', 'contributors, each owning a folder'], ['585', '', '', 'automated tests passing in app 1.2.4'],
+      ['38', '', '', 'store sources incl. Amazon EG & Noon EG'], ['56', '', 'd', 'planned critical path, 28 Oct → 22 Dec'], ['126', '', '', 'bugs found and fixed, 7 → 22 Dec']];
+    $('#kpis').innerHTML = k.map(([n, p, s, l], i) => `<div class="card kpi hover" style="--i:${i}"><b data-count="${n}" data-prefix="${p}" data-suffix="${s}">0</b><span>${l}</span></div>`).join('');
+    const stack = [['Flutter · Dart', 1], ['Supabase Auth + Postgres', 1], ['Google Sign-In', 1, 'Google API'], ['Google Maps links', 1, 'Google API'], ['Sa3ar AI', 1, 'Gemini'], ['Camera scan', 1], ['GPS delivery region', 1], ['Fingerprint & Face ID', 1, 'new']];
     const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>';
     const nav = (v, t, big, s) => `<div class="card click nav-card c3" data-go="${v}" role="link" tabindex="0"><div><div class="label">${t}</div><div class="big">${big}</div><p style="margin-top:6px">${s}</p></div><div class="go"><span>Open view</span>${arrow}</div></div>`;
     $('#charter').innerHTML = `
       <div class="card c5" style="--i:0"><div class="label">Deliverable 1 · Project charter <span class="pill">baseline 12 Nov</span></div>
         <h3 style="font-size:22px;letter-spacing:-.025em;line-height:1.3;font-weight:500">A top-up listed at <span style="text-decoration:line-through;text-decoration-color:var(--critical);color:var(--ink-3)">EGP 325</span> costs EGP 340 once the card fee is added. Sa3ar shows that number before you pay.</h3>
-        <p style="margin-top:14px">Sponsor: MS3106 &amp; Mobile Programming tutors, EUE · PM: Mohamed Rabiea · Budget: 540 effort hours over 54 days.</p></div>
+        <p style="margin-top:14px">Sponsor: MS3106 &amp; Mobile Programming tutors, EUE · PM: Mohamed Rabiea · Budget: 450 hours and EGP 0 over 56 days.</p></div>
       <div class="card c7" style="--i:1"><div class="label">Objectives</div><ol class="ol">
-        <li>Ship a Flutter MVP that searches live Egyptian store prices and shows <span class="mono" style="font-size:12.5px">final = base + fee + delivery − promo</span>, by M2 (6 Dec).</li>
-        <li>Meet every Mobile Programming rubric item: Supabase, Google API, AI, camera, GPS, dark mode.</li>
-        <li>Present plan vs actual in ten minutes at Week 12 (M3, 21 Dec).</li></ol></div>
-      <div class="card c4" style="--i:2"><div class="label">Scope · in</div><p>Live search incl. Amazon EG &amp; Noon EG · fee breakdown for 5 payment methods · verified-seller badge · alerts, watchlist &amp; price history · Google login + guest · Arabic/English · light/dark</p>
-        <div class="label" style="margin-top:16px">Scope · out</div><p>Buying inside the app · iOS release · WhatsApp premium alerts · server-side scrapers</p></div>
-      <div class="card c4" style="--i:3"><div class="label">Tech stack <span style="display:flex;gap:10px;font-size:11.5px"><span><i class="dot ok"></i> in the app, 8 Dec</span></span></div>
+        <li>Rank offers from at least 10 Egyptian stores by final price: <span class="mono" style="font-size:12.5px">base + payment fee + delivery − cashback</span>. In the 22 Dec sync, 34 of 38 answered.</li>
+        <li>Meet every Mobile Programming rubric item: Supabase, Google APIs, AI, camera, GPS, dark mode.</li>
+        <li>Present plan against actual in ten minutes at the Week 12 rehearsal (M6, 23 Dec).</li></ol></div>
+      <div class="card c4" style="--i:2"><div class="label">Scope · in</div><p>Search across stores · final-price breakdown · payment choice · verified sellers · watchlist &amp; alerts · accounts · PC builder · AI assistant · camera scanner · GPS delivery · Arabic/English · light/dark</p>
+        <div class="label" style="margin-top:16px">Scope · out</div><p>Buying inside the app · iOS release · server-side scraping · WhatsApp and push alerts (deferred, CR-3)</p></div>
+      <div class="card c4" style="--i:3"><div class="label">Tech stack <span style="display:flex;gap:10px;font-size:11.5px"><span><i class="dot ok"></i> in app 1.2.4</span></span></div>
         <div class="chips">${stack.map(([n, live, t]) => `<span class="chip"><i class="dot ${live ? 'ok' : 'hollow'}"></i>${n}${t ? ` <em>${t}</em>` : ''}</span>`).join('')}</div></div>
       <div class="card c4" style="--i:4"><div class="label">Success criteria</div><ol class="ol" style="font-size:13.5px">
-        <li>Final price matches checkout within the agreed tolerance.</li><li>Cached results in under 1 s; refresh never freezes the UI.</li>
-        <li>Out-of-stock offers never shown as best price.</li><li>All rubric features live on an Android phone.</li><li>Real customer signs off the acceptance test.</li></ol></div>
-      ${nav('schedule', 'Schedule & PERT', '+13 d', 'Biggest slip: the price engine, rewritten twice.')}
-      ${nav('critical', 'Critical path & architecture', '54 days', 'A → B → C → E → H → J → M → N → O')}
-      ${nav('team', 'Team & Git', '51 commits', 'Five contributors, each owning a folder.')}
-      ${nav('risks', 'Risks & SDLC', '14 risks', 'Cause → event → effect, reviewed every two weeks.')}`;
+        <li>Final price matches the store checkout within the difference agreed with our customer.</li><li>Cached results in under 1 second on mobile data.</li>
+        <li>At least 10 stores ranked by final price.</li><li>Our customer passes the acceptance test and signs it off.</li></ol></div>
+      ${nav('schedule', 'Schedule & PERT', '+13 d', 'Biggest slip on the critical path: live store data.')}
+      ${nav('critical', 'Critical path & architecture', '56 days', 'A → B → C → E → F → I → J → P → S → R')}
+      ${nav('team', 'Team & Git', '55 commits', 'Five contributors, each owning a folder.')}
+      ${nav('risks', 'Risks & SDLC', '17 risks', 'Eleven happened, three are still open.')}
+      <div class="card c7"><div class="label">New since 8 Dec <span class="pill">app 1.1.0 → 1.2.4</span></div><table class="table rel">${D.news.releases.map(([v, d, t]) => `<tr><td class="m"><b>${v}</b><br><span style="color:var(--ink-3)">${d}</span></td><td>${t}</td></tr>`).join('')}</table></div>
+      <div class="card c5"><div class="label">126 bugs, all fixed <span>by area</span></div><div class="prob bugs">${D.news.bugs.map(([n, c], i) => `<div><span>${n}</span><span class="bar-track"><i style="width:${c / 20 * 100}%;animation-delay:${i * .04}s"></i></span><span class="mono" style="text-align:right">${c}</span></div>`).join('')}</div>
+        <p style="margin-top:14px;font-size:13px">Counted from 7 to 22 Dec. Most got a failing test before the fix.</p></div>`;
     $$('#charter .nav-card').forEach(c => c.addEventListener('keydown', e => { if (e.key === 'Enter') show(c.dataset.go); }));
     $$('#charter>*').forEach((c, i) => c.style.setProperty('--i', i));
   }
@@ -301,8 +306,8 @@
     const start = RANGE[0], end = RANGE[1];
     const days = (end - start) / 864e5 + 1;
     const LEFT = 14, PX = 13.2, TOP = 46, ROW = 32;
-    const W = LEFT + days * PX + 70;
-    const rows = [...D.acts.map(a => ({ a })), ...D.crs.map(c => ({ c })), ...D.ms.map(m => ({ m }))];
+    const W = LEFT + days * PX + 104;
+    const rows = [...D.acts.map(a => ({ a })), ...D.ms.map(m => ({ m }))];
     const H = TOP + rows.length * ROW + 24;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
     const lab = $('#g-labels'); let lh = '<div class="head"></div>';
@@ -310,15 +315,15 @@
     const defs = svgEl('defs', {}, svg);
     const pat = svgEl('pattern', { id: 'hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
     svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: 'var(--accent)', 'stroke-width': 2.4 }, pat);
+    const sx = x(D.status) + PX / 2;
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       if (d.getDay() !== 1) continue;
       const gx = LEFT + ((d - start) / 864e5) * PX;
       svgEl('line', { x1: gx, y1: TOP - 10, x2: gx, y2: H - 16, stroke: 'var(--hairline)' }, svg);
-      svgEl('text', { x: gx + 4, y: TOP - 16, class: 't3 mono', 'font-size': 10.5 }, svg).textContent = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+      if (Math.abs(gx + 20 - sx) > 52) svgEl('text', { x: gx + 4, y: TOP - 16, class: 't3 mono', 'font-size': 10.5 }, svg).textContent = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
     }
-    const sx = x(D.status) + PX / 2;
     svgEl('rect', { x: sx - 30, y: 6, width: 60, height: 18, rx: 9, fill: 'var(--accent)' }, svg);
-    svgEl('text', { x: sx, y: 19, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 600, fill: 'var(--on-accent)' }, svg).textContent = 'Today';
+    svgEl('text', { x: sx, y: 19, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 600, fill: 'var(--on-accent)' }, svg).textContent = fmt(D.status);
     svgEl('line', { x1: sx, y1: 24, x2: sx, y2: H - 16, stroke: 'var(--accent)', 'stroke-dasharray': '3 3', 'stroke-opacity': .7 }, svg);
     const ypos = {};
     rows.forEach((r, k) => ypos[(r.a || r.c || r.m).id] = TOP + k * ROW);
@@ -342,30 +347,24 @@
           if (!a.af && a.ff) bar(g, x(D.status) + PX, x(a.ff) + PX, y + 13, 10, 'url(#hatch)', { stroke: 'var(--accent)', 'stroke-width': 1, class: 'g-bar g-fc', style: 'animation-delay:.25s' });
         } else if (a.fs) bar(g, x(a.fs), x(a.ff) + PX, y + 13, 10, 'url(#hatch)', { stroke: 'var(--accent)', 'stroke-width': 1, class: 'g-bar g-fc', style: 'animation-delay:.25s' });
         const endx = Math.max(x(a.pf) + PX, x(a.af || a.ff || a.pf) + PX);
-        const tx = endx > sx - 40 && endx < sx + 30 ? sx + 6 : endx + 6;
-        svgEl('text', { x: tx, y: y + 22, 'font-size': 10.5, 'font-weight': 600, class: 'mono', fill: a.slip > 3 ? 'var(--critical)' : 'var(--ink-3)' }, g).textContent = a.slip > 0 ? `+${a.slip}d` : `${a.slip}d`;
+        const fc = a.state === 'forecast', tx = !fc && endx > sx - 40 && endx < sx + 30 ? sx + 6 : endx + 6;
+        svgEl('text', { x: tx, y: y + 22, 'font-size': 10.5, 'font-weight': 600, class: 'mono', fill: a.slip == null || a.slip > 3 ? 'var(--critical)' : 'var(--ink-3)' }, g).textContent = a.slip == null ? 'no result' : fc ? 'forecast' : a.slip > 0 ? `+${a.slip}d` : `${a.slip}d`;
         const open = () => { $$('.g-row.sel', svg).forEach(n => n.classList.remove('sel')); g.classList.add('sel'); openActivity(a.id); };
         g.addEventListener('click', open); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-        bindTip(g, `<b>${a.id} · ${esc(nm)}</b><br>Planned ${fmt(a.ps)} → ${fmt(a.pf)} · ${a.slip > 0 ? '+' : ''}${a.slip} d<br><span style="color:var(--ink-3)">Click for PERT maths &amp; commits</span>`);
-      } else if (r.c) {
-        const c = r.c; g.dataset.crit = 'false';
-        lh += `<div class="gl" data-cr="${c.id}" data-crit="false"><b>${c.id === 'CR1' ? 'PC Builder (unplanned)' : 'Supabase migration'}</b><span>${c.id} · change request</span></div>`;
-        bar(g, x(c.s), x(c.f) + PX, y + 13, 10, c.state === 'done' ? 'var(--ink-3)' : 'none', c.state === 'done' ? {} : { stroke: 'var(--ink-3)', 'stroke-dasharray': '4 2' });
-        g.addEventListener('click', () => openDrawer({ kicker: `${c.id} · change request`, title: c.name, html: `<dl class="kv"><dt>Dates</dt><dd>${fmt(c.s)} → ${fmt(c.f)}</dd><dt>Owner</dt><dd>${esc(c.owner)}</dd><dt>Status</dt><dd>${c.state}</dd><dt>Baseline</dt><dd>Not in the 12 Nov plan; logged in the risk list (${c.id === 'CR1' ? 'R13' : 'R9'})</dd></dl><div class="d-sec"><h4>Evidence</h4><p style="margin:0;color:var(--ink-2)">${linkHashes(c.ev)}</p></div>` }));
+        bindTip(g, `<b>${a.id} · ${esc(nm)}</b><br>Planned ${fmt(a.ps)} → ${fmt(a.pf)} · ${a.slip == null ? 'no result recorded' : fc ? 'forecast' : (a.slip > 0 ? '+' : '') + a.slip + ' d'}<br><span style="color:var(--ink-3)">Click for PERT maths &amp; commits</span>`);
       } else {
         const m = r.m; g.dataset.crit = 'true';
         lh += `<div class="gl ms" data-crit="true"><b>${m.id} · ${esc(m.name)}</b><span>milestone</span></div>`;
         const dia = (cx, fill, stroke) => svgEl('path', { d: `M${cx},${y + 6} l7,7 l-7,7 l-7,-7z`, fill, stroke, 'stroke-width': 1.6 }, g);
         dia(x(m.plan) + PX / 2, 'var(--planned)', 'none');
-        dia(x(m.act) + PX / 2, m.fc ? 'var(--surface-1)' : 'var(--accent)', 'var(--accent)');
-        const sl = (day(m.act) - day(m.plan)) / 864e5;
-        svgEl('text', { x: Math.max(x(m.plan), x(m.act)) + PX + 10, y: y + 17, 'font-size': 10.5, class: 'mono', fill: sl > 0 ? 'var(--critical)' : 'var(--ink-3)' }, g).textContent = sl > 0 ? `+${sl}d ${m.fc ? 'forecast' : 'actual'}` : (m.fc ? 'on time · forecast' : 'on time');
-        bindTip(g, `<b>${m.id} · ${esc(m.name)}</b><br>Planned ${fmt(m.plan)} · ${m.fc ? 'forecast' : 'actual'} ${fmt(m.act)}`);
+        if (m.act) dia(x(m.act) + PX / 2, m.fc ? 'var(--surface-1)' : 'var(--accent)', 'var(--accent)');
+        const sl = m.act ? Math.round((day(m.act) - day(m.plan)) / 864e5) : null;
+        svgEl('text', { x: Math.max(x(m.plan), x(m.act || m.plan)) + PX + 10, y: y + 17, 'font-size': 10.5, class: 'mono', fill: sl == null || sl > 0 ? 'var(--critical)' : 'var(--ink-3)' }, g).textContent = sl == null ? 'not recorded' : sl > 0 ? `+${sl}d actual` : sl < 0 ? `${-sl}d early` : (m.fc ? 'forecast' : 'on plan');
+        bindTip(g, `<b>${m.id} · ${esc(m.name)}</b><br>Planned ${fmt(m.plan)} · ${m.act ? (m.fc ? 'forecast ' : 'actual ') + fmt(m.act) : 'result not recorded'}`);
       }
     });
     lab.innerHTML = lh;
     $$('.gl[data-act]', lab).forEach(l => l.addEventListener('click', () => openActivity(l.dataset.act)));
-    $$('.gl[data-cr]', lab).forEach(l => l.addEventListener('click', () => $(`#gantt .g-row:nth-of-type(${[...l.parentNode.children].indexOf(l)})`) && $$('#gantt .g-row')[[...l.parentNode.children].indexOf(l) - 1].dispatchEvent(new Event('click'))));
     const seg = (id, fn) => $$(`#${id} button`).forEach(b => b.addEventListener('click', () => { $$(`#${id} button`).forEach(q => q.setAttribute('aria-pressed', q === b)); fn(b.dataset.v); }));
     seg('g-filter', v => {
       $$('.g-row', svg).forEach(r => r.classList.toggle('dim', v === 'crit' && r.dataset.crit !== 'true'));
@@ -375,40 +374,41 @@
     seg('g-fc', v => $$('.g-fc', svg).forEach(r => r.style.opacity = v === 'off' ? 0 : 1));
 
     $('#pert').innerHTML = `<thead><tr><th>ID</th><th>Activity</th><th>O</th><th>M</th><th>P</th><th>E</th><th>σ</th><th>Slack</th><th>Slip</th></tr></thead><tbody>${
-      D.acts.map(a => `<tr class="click" data-act="${a.id}" tabindex="0"><td class="m">${a.crit ? `<span style="color:var(--critical)">${a.id}</span>` : a.id}</td><td>${esc(a.name.split(' (')[0])}</td><td class="m">${a.O}</td><td class="m">${a.M}</td><td class="m">${a.P}</td><td class="m"><b>${a.E}</b></td><td class="m">${a.sd.toFixed(2)}</td><td class="m">${a.slack}</td><td class="m" style="color:${a.slip > 3 ? 'var(--critical)' : 'var(--ink-3)'}">${a.slip > 0 ? '+' : ''}${a.slip}</td></tr>`).join('')}</tbody>`;
+      D.acts.map(a => `<tr class="click" data-act="${a.id}" tabindex="0"><td class="m">${a.crit ? `<span style="color:var(--critical)">${a.id}</span>` : a.id}</td><td>${esc(a.name.split(' (')[0])}</td><td class="m">${a.O}</td><td class="m">${a.M}</td><td class="m">${a.P}</td><td class="m"><b>${a.E}</b></td><td class="m">${a.sd.toFixed(2)}</td><td class="m">${a.slack}</td><td class="m" style="color:${a.slip > 3 ? 'var(--critical)' : 'var(--ink-3)'}">${a.slip == null || a.state === 'forecast' ? '–' : (a.slip > 0 ? '+' : '') + a.slip}</td></tr>`).join('')}</tbody>`;
     $$('#pert tr.click').forEach(r => { r.addEventListener('click', () => openActivity(r.dataset.act)); r.addEventListener('keydown', e => { if (e.key === 'Enter') openActivity(r.dataset.act); }); });
     $('#cp-math').innerHTML = `${D.crit.join(' → ')}<br>${D.crit.map(i => A[i].E).join(' + ')} = <b>${D.finish} days</b><br>variance <b>${D.cpvar}</b> · σ <b>${D.cpsd}</b> days`;
-    $('#prob').innerHTML = [['20 Dec', 50], ['22 Dec', 72], ['24 Dec', 88], ['27 Dec', 98]].map(([d, p], i) => `<div><span>${d}</span><span class="bar-track"><i style="width:${p}%;animation-delay:${i * .1}s"></i></span><span class="mono" style="text-align:right">${p}%</span></div>`).join('');
-    $('#ms').innerHTML = D.ms.map(m => { const sl = (day(m.act) - day(m.plan)) / 864e5; return `<div><span class="id">${m.id}</span><span>${esc(m.name)}<br><span style="font-size:12px;color:var(--ink-3)">plan ${fmt(m.plan)} · ${m.fc ? 'forecast' : 'actual'} ${fmt(m.act)}</span></span><span class="pill ${sl > 0 ? 'crit' : 'ok'}">${sl > 0 ? '+' + sl + ' d' : 'on time'}</span></div>`; }).join('');
+    $('#prob').innerHTML = [['22 Dec', 50], ['24 Dec', 70], ['26 Dec', 85], ['28 Dec', 94]].map(([d, p], i) => `<div><span>${d}</span><span class="bar-track"><i style="width:${p}%;animation-delay:${i * .1}s"></i></span><span class="mono" style="text-align:right">${p}%</span></div>`).join('');
+    $('#ms').innerHTML = D.ms.map(m => { const sl = m.act ? Math.round((day(m.act) - day(m.plan)) / 864e5) : null; return `<div><span class="id">${m.id}</span><span>${esc(m.name)}<br><span style="font-size:12px;color:var(--ink-3)">plan ${fmt(m.plan)} · ${m.act ? (m.fc ? 'forecast ' : 'actual ') + fmt(m.act) : 'result not recorded'}</span></span><span class="pill ${sl == null ? 'warn' : sl > 0 ? 'crit' : m.fc ? '' : 'ok'}">${sl == null ? 'to confirm' : sl > 0 ? '+' + sl + ' d' : sl < 0 ? -sl + ' d early' : m.fc ? 'forecast' : 'on plan'}</span></div>`; }).join('');
+    $('#crs').innerHTML = D.crs.map(c => `<div><span class="id">${c.id}</span><span>${esc(c.name)}</span></div>`).join('');
   }
 
   /* ============ CRITICAL PATH + ARCHITECTURE ============ */
   function renderCritical() {
     // ---- AoN network
     const svg = $('#net');
-    const level = { A: 1, B: 2, C: 3, D: 3, E: 4, F: 4, G: 4, H: 5, K: 5, J: 6, L: 6, M: 7, N: 8, O: 9 };
-    const row = { A: 1, B: 1, C: 1, D: 2, E: 1, F: 2, G: 0, H: 1, K: 2, J: 1, L: 0, M: 1, N: 1, O: 1 };
-    const NW = 112, NH = 90, CX = 126, CY = 120, X0 = 50, Y0 = 18;
+    const level = { A: 1, B: 2, C: 3, D: 4, E: 4, G: 4, Q: 4, H: 5, F: 5, K: 5, N: 6, I: 6, M: 7, L: 7, J: 7, O: 7, P: 8, S: 9, R: 10 };
+    const row = { A: 2, B: 2, C: 2, E: 2, F: 2, I: 2, J: 2, P: 2, S: 2, R: 2, D: 1, H: 1, N: 1, L: 1, M: 0, G: 3, K: 3, O: 3, Q: 4 };
+    const NW = 112, NH = 90, CX = 134, CY = 108, X0 = 50, Y0 = 18;
     const pos = {}; for (const k in level) pos[k] = [X0 + (level[k] - 1) * CX, Y0 + row[k] * CY];
-    pos.S = [8, Y0 + CY + NH / 2 - 12]; pos.Z = [X0 + 8 * CX + NW + 18, Y0 + CY + NH / 2 - 12];
-    const W = pos.Z[0] + 46, H = Y0 + 2 * CY + NH + 22;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.minWidth = '1000px';
+    pos._0 = [8, Y0 + 2 * CY + NH / 2 - 12]; pos._1 = [X0 + 9 * CX + NW + 18, Y0 + 2 * CY + NH / 2 - 12];
+    const W = pos._1[0] + 46, H = Y0 + 4 * CY + NH + 22;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.minWidth = '1240px';
     const defs = svgEl('defs', {}, svg);
     [['an', 'var(--ink-4)'], ['ac', 'var(--critical)']].forEach(([id, c]) => { const m = svgEl('marker', { id, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 6, markerHeight: 6, orient: 'auto' }, defs); svgEl('path', { d: 'M0,0L8,4L0,8z', fill: c }, m); });
-    const out = id => id === 'S' || id === 'Z' ? [pos[id][0] + 24, pos[id][1] + 12] : [pos[id][0] + NW, pos[id][1] + NH / 2];
-    const inn = id => id === 'S' || id === 'Z' ? [pos[id][0], pos[id][1] + 12] : [pos[id][0], pos[id][1] + NH / 2];
-    const edges = [['S', 'A'], ...D.acts.flatMap(a => a.preds.map(p => [p, a.id])), ['O', 'Z']];
+    const out = id => id[0] === '_' ? [pos[id][0] + 24, pos[id][1] + 12] : [pos[id][0] + NW, pos[id][1] + NH / 2];
+    const inn = id => id[0] === '_' ? [pos[id][0], pos[id][1] + 12] : [pos[id][0], pos[id][1] + NH / 2];
+    const edges = [['_0', 'A'], ...D.acts.flatMap(a => a.preds.map(p => [p, a.id])), ['R', '_1']];
     const eg = svgEl('g', {}, svg);
     edges.forEach(([p, q]) => {
-      const crit = (p === 'S' || A[p].crit) && (q === 'Z' || A[q].crit) && (p === 'S' || q === 'Z' || A[p].EF === A[q].ES);
+      const crit = (p === '_0' || A[p].crit) && (q === '_1' || A[q].crit) && (p === '_0' || q === '_1' || A[p].EF === A[q].ES);
       const [x1, y1] = out(p), [x2, y2] = inn(q), mx = (x1 + x2) / 2;
       svgEl('path', { d: `M${x1},${y1}C${mx},${y1} ${mx},${y2} ${x2 - 2},${y2}`, class: 'edge' + (crit ? ' crit' : ''), 'marker-end': `url(#${crit ? 'ac' : 'an'})`, 'data-p': p, 'data-q': q }, eg);
     });
-    ['S', 'Z'].forEach(id => { const [x, y] = pos[id]; svgEl('circle', { cx: x + 12, cy: y + 12, r: 11, fill: 'var(--critical)' }, svg); svgEl('text', { x: x + 12, y: y + 42, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600 }, svg).textContent = id === 'S' ? 'Start' : 'End'; svgEl('text', { x: x + 12, y: y + 56, 'text-anchor': 'middle', 'font-size': 10.5, class: 't3 mono' }, svg).textContent = id === 'S' ? 'day 0' : 'day 54'; });
+    ['_0', '_1'].forEach(id => { const [x, y] = pos[id]; svgEl('circle', { cx: x + 12, cy: y + 12, r: 11, fill: 'var(--critical)' }, svg); svgEl('text', { x: x + 12, y: y + 42, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 600 }, svg).textContent = id === '_0' ? 'Start' : 'End'; svgEl('text', { x: x + 12, y: y + 56, 'text-anchor': 'middle', 'font-size': 10.5, class: 't3 mono' }, svg).textContent = id === '_0' ? 'day 0' : 'day ' + D.finish; });
     const preds = id => { const s = new Set(); const go = i => (A[i] ? A[i].preds : []).forEach(p => { if (!s.has(p)) { s.add(p); go(p); } }); go(id); return s; };
     const succs = id => { const s = new Set(); const go = i => D.acts.filter(a => a.preds.includes(i)).forEach(a => { if (!s.has(a.id)) { s.add(a.id); go(a.id); } }); go(id); return s; };
     const trace = id => {
-      const keep = id ? new Set([id, ...preds(id), ...succs(id), 'S', 'Z']) : null;
+      const keep = id ? new Set([id, ...preds(id), ...succs(id), '_0', '_1']) : null;
       $$('.node', svg).forEach(n => n.classList.toggle('dim', !!keep && !keep.has(n.dataset.id)));
       $$('.edge', svg).forEach(e => e.classList.toggle('dim', !!keep && !(keep.has(e.dataset.p) && keep.has(e.dataset.q))));
     };
@@ -436,10 +436,10 @@
     const tree = Object.fromEntries(D.tree.map(t => [t.key, t]));
     const L = [
       { id: 'main', x: 20, y: 172, t: 'main.dart', s: 'entry · Supabase init', key: 'main' },
-      { id: 'screens', x: 214, y: 172, t: 'screens/', s: '9 screens', key: 'screens' },
-      { id: 'widgets', x: 408, y: 172, t: 'widgets/', s: '17 widgets', key: 'widgets' },
-      { id: 'core', x: 602, y: 172, t: 'core/', s: 'state · AI · cloud · GPS', key: 'core' },
-      { id: 'engine', x: 796, y: 82, t: 'engine/', s: 'fees · live fetch · builder', key: 'engine' },
+      { id: 'screens', x: 214, y: 172, t: 'screens/', s: '12 screens', key: 'screens' },
+      { id: 'widgets', x: 408, y: 172, t: 'widgets/', s: '22 widgets', key: 'widgets' },
+      { id: 'core', x: 602, y: 172, t: 'core/', s: 'state · AI · cloud · lock', key: 'core' },
+      { id: 'engine', x: 796, y: 82, t: 'engine/', s: 'fees · fetch · deal check', key: 'engine' },
       { id: 'data', x: 796, y: 268, t: 'data/', s: 'models · repository', key: 'data' },
       { id: 'stores', x: 992, y: 20, t: 'Store websites', s: 'http · html · WebView', ext: 1 },
       { id: 'prefs', x: 992, y: 124, t: 'Device cache', s: 'shared_preferences', ext: 1 },
@@ -447,10 +447,10 @@
       { id: 'auth', x: 992, y: 332, t: 'Supabase Auth', s: 'Google Sign-In', ext: 1 }];
     const NWa = 166, NHa = 64;
     const byId = Object.fromEntries(L.map(n => [n.id, n]));
-    const E = [['main', 'screens', 'welcome_screen'], ['main', 'widgets', 'app_scaffold'], ['main', 'core', 'app_state, theme'], ['main', 'auth', 'Supabase.initialize'],
-      ['screens', 'widgets', 'product_card, pill_chip …'], ['screens', 'core', 'app_state, strings, theme'], ['screens', 'engine', 'builder, core'], ['screens', 'data', 'models'], ['screens', 'auth', 'Google Sign-In'],
-      ['widgets', 'screens', 'app_scaffold → 5 screens'], ['widgets', 'core', 'app_state, theme'], ['widgets', 'engine', 'builder'], ['widgets', 'data', 'models'],
-      ['core', 'engine', 'core, live, builder'], ['core', 'data', 'models'], ['core', 'prefs', 'saved settings'], ['core', 'fs', 'ai, cloud'],
+    const E = [['main', 'screens', 'welcome_screen'], ['main', 'widgets', 'app_scaffold'], ['main', 'core', 'app_state, theme'], ['main', 'engine', 'live (hidden WebView)'],
+      ['screens', 'widgets', 'product_card, pill_chip …'], ['screens', 'core', 'app_state, strings, theme'], ['screens', 'engine', 'builder, core, insight'], ['screens', 'data', 'models'],
+      ['widgets', 'screens', 'app_scaffold → 6 screens'], ['widgets', 'core', 'app_state, theme'], ['widgets', 'engine', 'builder, core, insight'], ['widgets', 'data', 'models'],
+      ['core', 'engine', 'core, live, builder, insight'], ['core', 'data', 'models, sa3ar_repository'], ['core', 'auth', 'cloud: email + Google Sign-In'], ['data', 'core', 'cloud'], ['core', 'prefs', 'saved settings'], ['core', 'fs', 'ai, cloud'],
       ['engine', 'stores', 'live.dart'], ['engine', 'prefs', '72 h price cache'], ['data', 'fs', 'sa3ar_repository'], ['data', 'auth', 'current user']];
     const W2 = 1170, H2 = 420;
     arch.setAttribute('viewBox', `0 0 ${W2} ${H2}`); arch.style.minWidth = '1000px';
@@ -465,7 +465,7 @@
         const skip = Math.round((b.x - a.x) / 194) - 1;
         if (skip > 0 && Math.abs(y1 - y2) < 4) { const lift = 42 + skip * 26; d = `M${a.x + NWa / 2},${a.y} C${a.x + NWa / 2},${a.y - lift} ${b.x + NWa / 2},${b.y - lift} ${b.x + NWa / 2},${b.y - 2}`; }
         else { const mx = (x1 + x2) / 2; d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2 - 2},${y2}`; }
-      } else { const x1 = a.x + NWa / 2, x2 = b.x + NWa / 2, y = a.y + NHa; d = `M${x1},${y} C${x1},${y + 70} ${x2},${y + 70} ${x2},${y + 2}`; }
+      } else { const x1 = a.x + NWa / 2, x2 = b.x + NWa / 2, y = a.y + NHa, y2 = b.y + NHa, low = Math.max(y, y2) + 70; d = `M${x1},${y} C${x1},${low} ${x2},${low} ${x2},${y2 + 2}`; }
       const p = svgEl('path', { d, class: 'edge', 'marker-end': 'url(#aa)', 'data-f': f, 'data-t': t }, eg2);
       p.dataset.why = why;
     });
@@ -481,7 +481,8 @@
       svgEl('text', { x: n.x + 14, y: n.y + 45, 'font-size': 11.5, class: 't3' }, g).textContent = n.s;
       if (!n.ext) {
         const t = tree[n.key], owners = [...new Set([t.owner, ...t.files.filter(f => f[2]).map(f => f[2])])];
-        owners.forEach((o, i) => { const bx = n.x + NWa - 34 - i * 34; svgEl('rect', { x: bx, y: n.y + 10, width: 28, height: 17, rx: 4, fill: 'var(--accent-soft)' }, g); svgEl('text', { x: bx + 14, y: n.y + 22, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 600, class: 'mono', fill: 'var(--accent-ink)' }, g).textContent = o; });
+        const bw = owners.length > 2 ? 22 : 28;
+        owners.forEach((o, i) => { const bx = n.x + NWa - 6 - bw - i * (bw + (bw < 28 ? 3 : 6)); svgEl('rect', { x: bx, y: n.y + 10, width: bw, height: 17, rx: 4, fill: 'var(--accent-soft)' }, g); svgEl('text', { x: bx + bw / 2, y: n.y + 22, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 600, class: 'mono', fill: 'var(--accent-ink)' }, g).textContent = o; });
       }
       g.addEventListener('mouseenter', () => hl(n.id)); g.addEventListener('mouseleave', () => hl(null));
       g.addEventListener('focus', () => hl(n.id)); g.addEventListener('blur', () => hl(null));
@@ -495,7 +496,7 @@
         }
         html += `<div class="d-sec"><h4>Depends on</h4>${outE.length ? `<table class="table">${outE.map(e => `<tr><td>${byId[e[1]].t}</td><td class="m" style="color:var(--ink-3)">${esc(e[2])}</td></tr>`).join('')}</table>` : '<p class="note">Nothing — a leaf.</p>'}</div>
           <div class="d-sec"><h4>Used by</h4>${inE.length ? `<table class="table">${inE.map(e => `<tr><td>${byId[e[0]].t}</td><td class="m" style="color:var(--ink-3)">${esc(e[2])}</td></tr>`).join('')}</table>` : '<p class="note">Nothing imports it.</p>'}</div>`;
-        if (n.id === 'widgets') html += '<p class="note">app_scaffold.dart lives in widgets/ but imports five screens, so widgets/ and screens/ depend on each other. Moving the scaffold into screens/ would remove that loop.</p>';
+        if (n.id === 'widgets') html += '<p class="note">app_scaffold.dart lives in widgets/ but imports six screens, so widgets/ and screens/ depend on each other. Moving the scaffold into screens/ would remove that loop.</p>';
         openDrawer({ kicker: n.ext ? 'External service' : 'Layer · lib/', title: n.t, html });
       };
       g.addEventListener('click', open); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
@@ -509,10 +510,13 @@
     ['a99538e', 'MR', '2 Dec', 'engine/, data/, main.dart', ['engine', 'data', 'main']], ['053aa81', 'MR', '2 Dec', 'Engine tests + fixtures', ['tests']],
     ['3782af1', 'MH', '2 Dec', 'core/: state, theme, strings', ['core']], ['76f5f8a', 'OA', '3 Dec', '5 screens', ['screens']],
     ['e18f40e', 'YN', '3 Dec', 'Welcome + Sources screens', ['screens']], ['4ef523c', 'YN', '3 Dec', 'App, builder, UI tests', ['tests']], ['6048c32', 'AS', '3 Dec', '8 widgets', ['widgets']],
-    ['9379641', 'MR', '4 Dec', 'pubspec.yaml restored', ['main']], ['494d8a5', 'MR', '8 Dec', 'Engine rework, Supabase AI function + tables', ['engine', 'data', 'main', 'supabase']],
+    ['9379641', 'MR', '4 Dec', 'pubspec.yaml restored', ['main']], ['494d8a5', 'MR', '8 Dec', 'Engine rework, Supabase AI + tables', ['engine', 'data', 'main', 'supabase']],
     ['b023ea2', 'OA', '8 Dec', 'AI assistant + camera scanner screens', ['screens']], ['a4e412c', 'YN', '8 Dec', '101 tests in test/, theme + hero widgets', ['tests', 'core', 'widgets']],
     ['c3765ff', 'MR', '8 Dec', 'Old tests/ folder removed', ['tests']], ['c22514c', 'AS', '8 Dec', 'GPS locator, closest store, AI orb', ['widgets', 'core']],
-    ['00be2b6', 'MH', '8 Dec', 'AI client + tools, Supabase cloud sync', ['core']]];
+    ['00be2b6', 'MH', '8 Dec', 'AI client + tools, Supabase cloud sync', ['core']],
+    ['6ad9bbc', 'MR', '23 Dec', '1.2.4 engine, deal check, AI function', ['engine', 'data', 'main', 'supabase']],
+    ['c35a740', 'MH', '23 Dec', '1.2.4 state, AI tools, fingerprint lock', ['core']],
+    ['b2c93e6', 'OA', '23 Dec', '1.2.4 screens, compare, cart split', ['screens', 'widgets']]];
   const FOLDERS = ['main', 'core', 'data', 'engine', 'screens', 'widgets', 'tests', 'supabase'];
   function openMember(key) {
     const m = M[key];
@@ -523,7 +527,7 @@
         <div><a class="mono" style="color:var(--accent-ink);text-decoration:none" href="https://github.com/${m.handle}" target="_blank" rel="noopener">@${m.handle}</a><div style="color:var(--ink-3);font-size:13.5px">${esc(m.role)}</div></div></div>
       <dl class="kv"><dt>Commits</dt><dd>${m.commits}</dd><dt>Lines added</dt><dd>${m.lines.toLocaleString()}</dd><dt>Folders</dt><dd class="mono">${folders.map(f => f === 'main' ? 'lib/main.dart' : f === 'tests' ? 'test/' : f === 'supabase' ? 'supabase/' : 'lib/' + f + '/').join(' · ')}</dd><dt>Owns next</dt><dd>${esc(m.next)}</dd></dl>
       <div class="d-sec"><h4>What they built</h4><p style="margin:0;color:var(--ink-2)">${esc(m.built)}</p></div>
-      <div class="d-sec"><h4>Commits</h4><table class="table">${mine.map(c => `<tr><td>${hashLink(c[0])}</td><td class="m" style="color:var(--ink-3)">${c[2]}</td><td>${esc(c[3])}</td></tr>`).join('')}${key === 'MR' ? '<tr><td colspan="3" class="note">+ 35 more: repo setup, uploads and clean-ups (28 Oct – 2 Dec)</td></tr>' : ''}</table></div>`;
+      <div class="d-sec"><h4>Commits</h4><table class="table">${mine.map(c => `<tr><td>${hashLink(c[0])}</td><td class="m" style="color:var(--ink-3)">${c[2]}</td><td>${esc(c[3])}</td></tr>`).join('')}${key === 'MR' ? '<tr><td colspan="3" class="note">+ ${m.commits - mine.length} more: repo setup, uploads, clean-ups and the Phase 2 report (28 Oct – 13 Dec)</td></tr>' : ''}</table></div>`;
     openDrawer({ kicker: 'Contributor', title: m.name + (m.alias ? ` “${m.alias}”` : ''), html });
   }
   function renderTeam() {
@@ -594,29 +598,30 @@
         <div class="files"><div>${d.files.map(f => `<div class="file"><span>${f[0]}${f[2] ? ` <span class="ini">${f[2]}</span>` : ''}</span><span>${f[1]}</span></div>`).join('')}</div></div>`;
     }).join('');
     $$('#tree .dir').forEach(d => { const go = e => { if (e.target.closest('a')) return; const o = d.classList.toggle('open'); d.setAttribute('aria-expanded', o); }; d.addEventListener('click', go); d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
-    $('#git-kv').innerHTML = `<dt>Repository</dt><dd class="mono" style="font-size:12.5px">mohrabiea2252008-ctrl/Sa3ar</dd><dt>Commits</dt><dd>51 · 28 Oct → 8 Dec</dd><dt>Authors</dt><dd>5</dd><dt>Dart today</dt><dd>58 files · ~18,500 lines</dd><dt>Tests</dt><dd>101 cases in 14 files</dd>`;
+    $('#git-kv').innerHTML = `<dt>Repository</dt><dd class="mono" style="font-size:12.5px">mohrabiea2252008-ctrl/Sa3ar</dd><dt>Commits</dt><dd>55 · 28 Oct → 23 Dec</dd><dt>Authors</dt><dd>5</dd><dt>Dart today</dt><dd>73 files · 26,120 lines</dd><dt>App version</dt><dd>1.2.4 (pubspec.yaml)</dd><dt>Tests on GitHub</dt><dd>101 cases in 14 files</dd><dt>Tests in app 1.2.4</dt><dd>585 pass, full set to be pushed</dd>`;
   }
 
   /* ============ RISKS & SDLC ============ */
   const ST = { open: ['Open', 'crit'], partly: ['Partly handled', 'warn'], closed: ['Closed', 'ok'], controlled: ['Controlled', 'ok'], watching: ['Watching', ''] };
   function openRisk(id) {
     const r = D.risks.find(x => x.id === id);
-    openDrawer({ kicker: `Risk ${r.id} · reviewed 8 Dec`, title: r.title, html: `
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="resp ${r.resp}">${r.resp}</span><span class="pill"><i class="dot ${ST[r.status][1]}"></i>${ST[r.status][0]}</span><span class="pill">P ${r.p} · I ${r.i}</span><span class="pill ${r.happened === true ? 'crit' : ''}">${r.happened === true ? 'Happened' : r.happened === false ? 'Not yet' : 'Partly happened'}</span></div>
+    openDrawer({ kicker: `Risk ${r.id} · reviewed 22 Dec`, title: r.title, html: `
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="resp ${r.resp}">${r.resp}</span><span class="pill"><i class="dot ${ST[r.status][1]}"></i>${ST[r.status][0]}</span><span class="pill">score ${r.score[3]} of 25</span><span class="pill ${r.happened === true ? 'crit' : ''}">${r.happened === true ? 'Happened' : r.happened === false ? 'Has not happened' : ''}</span></div>
       <div class="d-sec"><h4>Cause → event → effect</h4><dl class="kv"><dt>Cause</dt><dd>${esc(r.cause)}</dd><dt>Event</dt><dd>${esc(r.event)}</dd><dt>Effect</dt><dd>${esc(r.effect)}</dd></dl></div>
       <div class="d-sec"><h4>Response &amp; how it was handled</h4><p style="margin:0;color:var(--ink-2)">${esc(r.handled)}</p></div>
-      <p class="note">Bi-weekly history (12 Nov · 26 Nov · 4 Dec) is in 06_Risk_List.pdf; the 8 Dec update is on this page only in the PDF vault.</p>` });
+      <div class="d-sec"><h4>Score at each review</h4><table class="table"><tr>${['12 Nov', '26 Nov', '10 Dec', '22 Dec'].map(d => `<th>${d}</th>`).join('')}</tr><tr>${r.score.map(v => `<td class="m" style="color:${v >= 15 ? 'var(--critical)' : 'inherit'}">${v == null ? '–' : v}</td>`).join('')}</tr></table></div>
+      <p class="note">Score is probability × impact, each 1 to 5. A dash means the risk had not been found yet. Owner: ${esc(M[r.owner].name)}. Full log: 06_Risk_List.pdf.</p>` });
   }
   function renderRisks() {
     $('#sprints').innerHTML = D.sprints.map((s, i) => `
       <div class="card sprint click${s.done ? '' : ' todo'}" data-s="${i}" role="button" tabindex="0" style="--i:${i}"><div class="top"><span class="mono" style="font-size:11.5px;color:var(--ink-3)">${s.d}</span>${s.done ? '<span class="pill ok">done</span>' : s.active ? '<span class="pill accent">in progress</span>' : '<span class="pill">planned</span>'}</div>
-        <h3>${s.n}</h3><div class="stage">${s.stage}</div><p>${s.g}</p><div class="hashes">${s.ev.map(hashLink).join('')}</div></div>`).join('');
+        <h3>${s.n}</h3><div class="stage">${esc(s.t)}</div><p>${s.g}</p><div class="hashes">${s.ev.map(hashLink).join('')}</div></div>`).join('');
     $$('.sprint').forEach(c => { c.addEventListener('click', e => { if (!e.target.closest('a')) openSprint(+c.dataset.s); }); c.addEventListener('keydown', e => { if (e.key === 'Enter') openSprint(+c.dataset.s); }); });
     $('#risks').innerHTML = D.risks.map(r => `
       <article class="card click risk" data-id="${r.id}" data-resp="${r.resp}" data-status="${r.status}" data-happened="${r.happened === true}" tabindex="0" role="button">
         <div class="head"><span class="rid">${r.id}</span><h3>${r.title}</h3><span class="resp ${r.resp}">${r.resp}</span></div>
         <div class="cee"><div><span>cause</span>${r.cause}</div><div><span>event</span>${r.event}</div><div><span>effect</span>${r.effect}</div></div>
-        <div class="foot"><span style="display:inline-flex;gap:6px;align-items:center"><i class="dot ${ST[r.status][1]}"></i>${ST[r.status][0]}</span><span>P ${r.p} · I ${r.i}</span><span>${r.happened === true ? 'happened' : r.happened === false ? 'not yet' : 'partly'}</span></div></article>`).join('');
+        <div class="foot"><span style="display:inline-flex;gap:6px;align-items:center"><i class="dot ${ST[r.status][1]}"></i>${ST[r.status][0]}</span><span>score ${r.score[3]}</span><span>${r.happened === true ? 'happened' : 'has not happened'}</span></div></article>`).join('');
     $$('.risk').forEach(c => { c.addEventListener('click', () => openRisk(c.dataset.id)); c.addEventListener('keydown', e => { if (e.key === 'Enter') openRisk(c.dataset.id); }); });
     let resp = 'all', stat = 'all';
     const apply = () => {
@@ -639,7 +644,7 @@
     }
     h += '<div></div><div class="ax">low interest</div><div class="ax">medium</div><div class="ax">high interest</div>';
     $('#matrix').innerHTML = h;
-    $$('.sh').forEach(b => { const s = D.stake.find(x => x.id === b.dataset.id); bindTip(b, `<b>${esc(s.name)}</b><br>${s.strat}`); b.addEventListener('click', () => openDrawer({ kicker: `Stakeholder ${s.id}`, title: s.name, html: `<dl class="kv"><dt>Influence</dt><dd>${['', 'Low', 'Medium', 'High'][s.inf]}</dd><dt>Interest</dt><dd>${['', 'Low', 'Medium', 'High'][s.int]}</dd><dt>Strategy</dt><dd>${s.strat}</dd><dt>How we engage</dt><dd>${esc(s.how)}</dd></dl><p class="note">Full register and engagement log: 04_Stakeholders.pdf.</p>` })); });
+    $$('.sh').forEach(b => { const s = D.stake.find(x => x.id === b.dataset.id); bindTip(b, `<b>${esc(s.name)}</b><br>${s.strat}`); b.addEventListener('click', () => openDrawer({ kicker: `Stakeholder ${s.id}`, title: s.name, html: `<dl class="kv"><dt>Influence</dt><dd>${['', 'Low', 'Medium', 'High'][s.inf]}</dd><dt>Interest</dt><dd>${['', 'Low', 'Medium', 'High'][s.int]}</dd><dt>Strategy</dt><dd>${s.strat}</dd><dt>How we engage</dt><dd>${esc(s.how)}</dd></dl><p class="note">Full register: 04_Stakeholders.pdf.</p>` })); });
   }
 
   /* ============ VAULT ============ */
@@ -659,22 +664,25 @@
   /* ============ APP GUIDANCE ============ */
   const STEPS = [
     { k: 'search', t: 'Search every store at once', st: ['live', 'Live in app'], sum: 'Type a product and Sa3ar asks Egyptian stores in parallel, then ranks them by the price you would really pay.',
-      how: ['Type in Search, e.g. “RTX 4060”. Saved prices show instantly; the list re-ranks as each store answers.', 'Filter by category, store, verified sellers or discount; sort by price or discount.', 'Out-of-stock listings are hidden automatically, so the top result is one you can buy.'] },
+      how: ['Type in Search, e.g. “RTX 4060”. Saved prices show instantly; the list re-ranks as each store answers.', 'Sort by best match, cheapest, most popular or biggest discount, and set a price cap.', 'Hold any product to compare two side by side, or copy its name, price or link.', 'Out-of-stock listings are hidden automatically, so the top result is one you can buy. Announced items say “Coming soon” and never show a price.'] },
     { k: 'fees', t: 'See the real checkout price', st: ['live', 'Live in app'], sum: 'Pick how you will pay and every price becomes base + payment fee + delivery − promo.',
       how: ['Choose Card, Fawry, InstaPay, Vodafone Cash or Installments / ValU in the payment pills.', 'Open a product for its Price breakdown. Change the delivery region and it reprices.', 'Fees and delivery are estimates; edit them in the Sources tab. VAT 14% is already in store prices.'] },
-    { k: 'deal', t: 'Know if it is a real deal', st: ['live', 'Live in app'], sum: 'Sa3ar records each product’s best price over time and labels the current one.',
-      how: ['Open a product to see Price history and its Deal Score: all-time low, great deal, fair or inflated.', 'The Deals tab ranks the biggest drops since the last reading.', 'Tap the bell to set an alert, or ask Sa3ar AI: it searches the live catalog, compares offers delivered to your governorate and can set the alert for you.'] },
+    { k: 'deal', t: 'Know if it is a real deal', st: ['live', 'Live in app'], sum: 'Sa3ar checks the price against its own 30-day record and says what it finds.',
+      how: ['Open a product for its 30-day price line and a badge: “Lowest in 30 days”, “Normal price” or “Marked up before sale”.', 'The badge only uses prices the app read itself, so a new item has none until there is about a week of prices.', 'Tap “Tell me when” for an alert: 10% cheaper, back in stock, or when it arrives. You can also ask Sa3ar AI.'] },
     { k: 'scan', t: 'Scan a box, find your nearest deal', st: ['live', 'Live in app'], sum: 'Photograph a product and Sa3ar finds it in the stores; GPS prices delivery for where you are.',
       how: ['Open Scan and take a photo of the product. Sa3ar AI names it, finds the closest match and shows its cheapest delivered price.', 'Tap Delivery to you to locate with GPS. Sa3ar finds your governorate and reprices every delivery fee.', 'Location off? Pick your area by hand. Closest store shows the nearest tech area and opens each chain’s branches in Maps.'] },
-    { k: 'builder', t: 'Build a PC, in light or dark', st: ['live', 'Live in app'], sum: 'Generate a compatible build for your budget, then split it across stores if that saves money.',
-      how: ['Open Build, pick Gaming, Work or Cybersecurity, set a budget and tap Generate build.', 'Every part is checked: CPU socket, DDR generation, PSU wattage with 40% headroom, GPU length vs case.', 'Switch light / dark / system in the theme menu and English / العربية with the language toggle. Signed in, your watchlist and price history sync through Supabase.'] }];
+    { k: 'builder', t: 'Build a PC, in light or dark', st: ['live', 'Live in app'], sum: 'Fill eight slots for your budget, then split the cart across stores if that saves money.',
+      how: ['Open Build, pick Gaming, Work or Cybersecurity, set a budget and tap Generate build.', 'Every part is checked: CPU socket, DDR generation, laptop RAM, PSU wattage, GPU length vs case. A meter shows if CPU and GPU are balanced.', 'Best cart split compares one store with two or three and shows the EGP saved, delivery included. Save several builds and share one on WhatsApp.', 'Switch light / dark / system in the theme menu and English / العربية with the language toggle. Signed in, your watchlist and price history sync through Supabase.'] },
+    { k: 'unlock', t: 'Open it with your fingerprint', st: ['live', 'Live in app'], sum: 'Sign in once, then unlock with your fingerprint or face. Turn the phone sideways and every screen has its own layout.',
+      how: ['After you sign in, Sa3ar offers fingerprint or Face ID unlock. Your phone keeps the fingerprint; Sa3ar never sees it.', 'It locks again after 2 minutes away.', 'Creating an account? The password box shows what is still missing and can suggest a strong one.'] }];
   const FAQ = [
     ['Do I need an account?', 'No. Tap <b>Browse as guest</b> and everything works. Sign in with Google to sync your watchlist; anything you saved as a guest is uploaded when you sign in.'],
     ['A store says “Could not reach this store”. What now?', 'Some stores block automated requests or time out. Sa3ar retries with back-off, falls back to a hidden browser, and keeps showing that store’s last prices for up to 72 hours. Open the <b>Sources</b> tab to see which stores are working. You only see <code>Offline - showing saved prices</code> when every store fails.'],
     ['Why did a product disappear from the list?', 'It went out of stock. Sa3ar reads stock flags from the store page and hides those listings, so they never appear as the best price. The Sources tab counts them under <code>Out of stock hidden</code>.'],
-    ['How accurate are the fees and delivery?', 'They are estimates per payment method and region, not quotes. Store prices already include VAT 14%. You can edit a store’s delivery fee and free-delivery threshold in Sources. We are checking ten products against real checkouts during acceptance.'],
-    ['How do price alerts work?', 'Open a product and tap the bell. It appears in the <b>Alerts</b> tab and survives price refreshes. Push notifications are not built yet, so check the tab.'],
+    ['How accurate are the fees and delivery?', 'They are estimates per payment method and region, not quotes. Store prices already include VAT 14%. You can edit a store’s delivery fee and free-delivery threshold in Sources. Two checkout comparisons are part of the customer acceptance session; that result is not recorded yet.'],
+    ['How do price alerts work?', 'Open a product and choose <b>Tell me when</b>: 10% cheaper, back in stock or when it arrives. Alerts show inside the app when prices refresh. Push notifications were deferred, so check the <b>Alerts</b> tab.'],
     ['Can I add a store that is missing?', 'Yes. In Sources, add the store’s website (e.g. <code>shop.example.com</code>). Shopify and WooCommerce stores are read through their fast JSON endpoints; other sites are parsed from the page.'],
+    ['Is it on iPhone?', 'Not as a release. Sa3ar is built and tested as an Android app; an iOS release is outside the project scope.'],
     ['Does it work in Arabic?', 'Yes. Use the language toggle to switch between English and العربية; the whole layout flips right-to-left.']];
   function renderGuidance() {
     const scr = window.Sa3arPhone.mountGuide($('#gphone'), STEPS.map(s => s.k));
@@ -728,11 +736,12 @@
   const COMMIT_MSG = Object.fromEntries(COMMITS.map(c => [c[0], c]));
   function openSprint(i) {
     const s = D.sprints[i];
-    const rows = s.ev.map(h => { const c = COMMIT_MSG[h]; return `<tr><td>${hashLink(h)}</td><td class="m" style="color:var(--ink-3)">${c ? c[2] : h === '583dde6' ? '28 Oct' : '12 Nov'}</td><td>${c ? esc(c[3]) + ' <span class="ini">' + c[1] + '</span>' : h === '583dde6' ? 'Initial commit' : 'Phase 1 pitch deck uploaded'}</td></tr>`; }).join('');
+    const OTHER = { '583dde6': ['28 Oct', 'Initial commit'], 'b123d55': ['9 Nov', 'Core, live and main updated'], '6b2af39': ['12 Nov', 'Phase 1 pitch deck uploaded'], '6746c01': ['30 Nov', 'Rebuilt engine files uploaded'], '80471b9': ['30 Nov', 'live.dart rebuilt'], '6dbd8c9': ['13 Dec', 'Phase 2 report uploaded'] };
+    const rows = s.ev.map(h => { const c = COMMIT_MSG[h], o = OTHER[h] || ['', '']; return `<tr><td>${hashLink(h)}</td><td class="m" style="color:var(--ink-3)">${c ? c[2] : o[0]}</td><td>${c ? esc(c[3]) + ' <span class="ini">' + c[1] + '</span>' : o[1] + ' <span class="ini">MR</span>'}</td></tr>`; }).join('');
     openDrawer({ kicker: `${s.n} · ${s.d}`, title: s.g, html: `
       <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ${s.done ? 'ok' : s.active ? 'accent' : ''}">${s.done ? 'done' : s.active ? 'in progress' : 'planned'}</span><span class="pill">${s.stage}</span></div>
-      <dl class="kv"><dt>Dates</dt><dd>${s.d}</dd><dt>SDLC stages</dt><dd>${s.stage}</dd><dt>Goal</dt><dd>${esc(s.g)}</dd><dt>Status</dt><dd>${s.done ? 'Delivered' : s.active ? 'Running: the rubric features landed 8 Dec; the full test run follows 11–14 Dec' : 'Planned in the baseline re-plan of 4 Dec'}</dd></dl>
-      <div class="d-sec"><h4>Evidence in Git</h4>${rows ? `<table class="table">${rows}</table>` : '<p class="note">No commits yet; this sprint has not started.</p>'}</div>
+      <dl class="kv"><dt>Dates</dt><dd>${s.d}</dd><dt>SDLC stages</dt><dd>${s.stage}</dd><dt>Goal</dt><dd>${esc(s.g)}</dd><dt>Status</dt><dd>${s.done ? 'Delivered' : 'Planned. The acceptance result and the rehearsal are not recorded here yet'}</dd></dl>
+      <div class="d-sec"><h4>Evidence in Git</h4>${rows ? `<table class="table">${rows}</table>` : '<p class="note">No commits: this increment is the customer session and the rehearsal.</p>'}</div>
       <p class="note">Stage-by-stage evidence is in 07_SDLC.pdf in the PDF vault.</p>` });
   }
 

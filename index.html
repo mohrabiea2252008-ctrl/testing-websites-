@@ -32,7 +32,7 @@
       <button class="tab" role="tab" data-view="vault" aria-selected="false">PDF Vault</button>
     </nav>
     <div class="bar-right">
-      <span class="status"><i></i>Status · 8 Dec 2026</span>
+      <span class="status"><i></i>Status · 23 Dec 2026</span>
       <button class="icon-btn" id="theme" aria-label="Switch light or dark theme" title="Theme (T)">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
@@ -99,7 +99,7 @@
 <section class="view" id="v-guidance" data-view="guidance" role="tabpanel" aria-label="App guidance">
   <div class="wrap">
     <div class="view-head"><div><span class="eyebrow">Product tour · user manual</span><h2 class="h-view">How to use Sa3ar, step by step</h2></div>
-      <p>Pick a step and the phone shows that screen. Every step is live in the app as of 8 Dec, including the AI assistant, the camera scan and GPS delivery.</p></div>
+      <p>Pick a step and the phone shows that screen. Every step is live in app 1.2.4, including the new deal check, cart split and fingerprint unlock.</p></div>
     <div class="guide">
       <div class="steps stagger" id="steps"></div>
       <div class="gphone-col">
@@ -120,9 +120,9 @@
 <section class="view" id="v-schedule" data-view="schedule" role="tabpanel" aria-label="Schedule and PERT">
   <div class="wrap">
     <div class="view-head"><div><span class="eyebrow">Deliverables 2 &amp; 5 · Gantt + PERT</span><h2 class="h-view">The plan, and what it cost us in days</h2></div>
-      <p>Grey is the PERT baseline. Green is what happened, from commit dates. Hatched is the forecast from today. <b style="color:var(--ink)">Click any bar</b> for its PERT maths, slippage and commits.</p></div>
+      <p>Grey is the PERT baseline. Green is what happened, from commit dates. Hatched is the forecast. <b style="color:var(--ink)">Click any bar</b> for its PERT maths, slippage and commits.</p></div>
     <div class="panel">
-      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">gantt · 28 Oct → 21 Dec</span>
+      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">gantt · 28 Oct → 23 Dec</span>
         <div class="seg" id="g-filter"><button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="crit">Critical path</button></div>
         <div class="seg" id="g-fc"><button aria-pressed="true" data-v="on">Forecast</button><button aria-pressed="false" data-v="off">Actual only</button></div>
         <div class="legend"><span><i class="sw" style="background:var(--planned)"></i>Planned</span><span><i class="sw" style="background:var(--accent)"></i>Actual</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--accent) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--accent)"></i>Forecast</span><span><i class="sw" style="background:var(--critical);width:3px"></i>Critical</span></div>
@@ -138,6 +138,7 @@
         <div class="card"><div class="label">Critical path</div><div class="math" id="cp-math" style="background:none;border:0;padding:0"></div></div>
         <div class="card"><div class="label">Chance of finishing by</div><div class="prob" id="prob"></div></div>
         <div class="card"><div class="label">Milestones</div><div class="ms" id="ms"></div></div>
+        <div class="card"><div class="label">Change requests</div><div class="ms" id="crs"></div></div>
       </div>
     </div>
   </div>
@@ -146,7 +147,7 @@
 <!-- ================= CRITICAL PATH & ARCHITECTURE ================= -->
 <section class="view" id="v-critical" data-view="critical" role="tabpanel" aria-label="Critical path and architecture">
   <div class="wrap">
-    <div class="view-head"><div><span class="eyebrow">Deliverable 3 · Activity-on-node</span><h2 class="h-view">Fifty-four days, one path with no slack</h2></div>
+    <div class="view-head"><div><span class="eyebrow">Deliverable 3 · Activity-on-node</span><h2 class="h-view">Fifty-six days, one path with no slack</h2></div>
       <p>Hover to trace an activity's chain. Click for the full forward and backward pass.</p></div>
     <div class="panel">
       <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title" id="cp-title"></span>
@@ -157,7 +158,7 @@
     <div class="view-head" style="margin-top:var(--s-8)"><div><span class="eyebrow">System architecture · from the import graph</span><h2 class="h-view">How the app is wired</h2></div>
       <p>Each box is a folder in <span class="mono">lib/</span>. Arrows follow real <span class="mono">import</span> lines. Hover a layer to light up what it depends on. Click it for files, owner and commit.</p></div>
     <div class="panel">
-      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">lib/ · 26 Dart files · 10,453 lines</span>
+      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">lib/ · 58 Dart files · 24,015 lines</span>
         <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Import (hover a layer)</span><span><i class="sw" style="background:var(--ink-4)"></i>External service</span></div></div>
       <div class="scrollx pan"><svg id="arch" role="img" aria-label="Architecture diagram"></svg></div>
     </div>
@@ -170,7 +171,7 @@
     <div class="view-head"><div><span class="eyebrow">Deliverable 8 · Contribution from Git</span><h2 class="h-view">Who built which part, by commit</h2></div>
       <p>The graph links each person to the folders their commits contain, then to the commits themselves. Hover a person, folder or hash to trace it. Click for details.</p></div>
     <div class="panel">
-      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">mohrabiea2252008-ctrl/Sa3ar · main · 51 commits</span>
+      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">mohrabiea2252008-ctrl/Sa3ar · main · 55 commits</span>
         <div class="legend"><span>People</span><span>→</span><span>Folders</span><span>→</span><span>Commits</span></div></div>
       <div class="scrollx pan"><svg id="graph" role="img" aria-label="Contributor graph"></svg></div>
     </div>
@@ -178,8 +179,9 @@
     <div class="bento" style="margin-top:var(--s-3)">
       <div class="card c7"><div class="label">Repository tree <span class="mono">lib/ + test/ + supabase/</span></div><div class="tree" id="tree"></div></div>
       <div class="card c5"><div class="label">Reading the numbers</div>
-        <p>Lines added include files re-uploaded during two repo rebuilds (18 Nov and 1 Dec). They show activity, not final size, which is about 18,500 lines today.</p>
+        <p>Lines added include files re-uploaded during two repo rebuilds (18 Nov and 1 Dec). They show activity, not final size, which is 26,462 lines on GitHub today.</p>
         <p style="margin-top:12px">Folders and hashes are exactly what each commit contains on GitHub. Every hash opens the commit.</p>
+        <p style="margin-top:12px">The 23 Dec push holds Mohamed’s, Mahmoud’s and Omar’s app 1.2.4 files. Youssef’s and Ahmed’s are still to be pushed, so their folders show the 8 Dec version.</p>
         <div class="kv" style="margin-top:16px" id="git-kv"></div></div>
     </div>
   </div>
@@ -188,8 +190,8 @@
 <!-- ================= RISKS & SDLC ================= -->
 <section class="view" id="v-risks" data-view="risks" role="tabpanel" aria-label="Risks and SDLC">
   <div class="wrap">
-    <div class="view-head"><div><span class="eyebrow">Deliverable 7 · Agile / Scrum</span><h2 class="h-view">Short sprints, risks written down</h2></div>
-      <p>Store sites change without warning and the rubric added requirements mid-way, so we shipped increments that run on a phone. Four sprints are done, Sprint 4 is in progress and Sprint 5 is planned.</p></div>
+    <div class="view-head"><div><span class="eyebrow">Deliverable 7 · Agile / Scrum</span><h2 class="h-view">Short increments, risks written down</h2></div>
+      <p>Store sites change without warning and the rubric added requirements mid-way, so we shipped increments that run on a phone. Six are done; the last one is the customer session and the rehearsal.</p></div>
     <div class="track"><i></i></div>
     <div class="sprints stagger" id="sprints"></div>
     <div class="filters">
@@ -209,8 +211,8 @@
 <!-- ================= VAULT ================= -->
 <section class="view" id="v-vault" data-view="vault" role="tabpanel" aria-label="PDF vault">
   <div class="wrap">
-    <div class="view-head"><div><span class="eyebrow">Download centre</span><h2 class="h-view">The eight documents</h2></div>
-      <p>Each deliverable is a standalone, print-ready PDF with page numbers. Preview it here or download it.</p></div>
+    <div class="view-head"><div><span class="eyebrow">Download centre</span><h2 class="h-view">The ten documents</h2></div>
+      <p>The Phase 2 report, updated 22 Dec and split into its ten documents. Preview each one here or download it.</p></div>
     <div class="vault stagger" id="vault"></div>
   </div>
 </section>

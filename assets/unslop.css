@@ -89,3 +89,13 @@ body::before,.space,.aura,.beam{display:none!important}
 .btn.link:hover{background:none;color:var(--ink)}
 .dock{background:color-mix(in srgb,var(--surface-1) 96%,transparent)!important;border:1px solid var(--hairline-strong)!important;box-shadow:0 12px 32px -12px rgba(0,0,0,.6)!important}
 :root[data-theme="light"] .dock{box-shadow:0 12px 32px -16px rgba(22,26,23,.25)!important}
+
+/* v8: seven increments, release table, bug bars, fingerprint screen */
+@media (min-width:1101px){.sprints{grid-template-columns:repeat(4,1fr)}}
+.table.rel td{vertical-align:top;white-space:normal}.table.rel td:first-child{white-space:nowrap;padding-right:18px}
+.prob.bugs div{grid-template-columns:minmax(120px,1fr) 1.3fr 28px;padding:6px 0}
+.a-finger{display:grid;place-items:center;margin:22px auto 18px;width:96px;height:96px;border-radius:50%;border:1px solid var(--a-line,rgba(127,127,127,.25));color:var(--a-green)}
+.a-finger svg{width:54px;height:54px}
+.g-labels .gl.ms{gap:0}
+.track i{width:86%}
+@media (max-width:700px){.tree .dir{flex-wrap:wrap}}

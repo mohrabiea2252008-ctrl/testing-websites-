@@ -1,5 +1,5 @@
 /* Sa3ar phone: app screens drawn from the real app's palette and UI strings (lib/core/strings.dart).
-   Prices on these screens are sample values; every feature shown is in the app as of 8 Dec. */
+   Prices on these screens are sample values; every feature shown is in app 1.2.4. */
 (() => {
   'use strict';
   const PLANNED = t => `<span class="planned">● ${t}</span>`;
@@ -31,16 +31,16 @@
       <div class="a-card" style="font-size:10.5px;color:var(--a-mut)">Lowest sticker price: <b style="color:var(--a-ink)">EGP 325</b>. Real best price after fees: <b style="color:var(--a-ink)">EGP 340</b>.</div>
       <div class="a-tag">VAT 14% is already included in store prices.</div>`,
     deal: () => `
-      <div class="a-title">Price history</div>
-      <div class="a-sub">Deal Score from recorded prices</div>
-      <div class="a-verdict"><b>Great deal</b><span>−12%</span></div>
+      <div class="a-title">Is this deal real?</div>
+      <div class="a-sub">Checked against 30 days of prices</div>
+      <div class="a-verdict"><b>Lowest in 30 days</b><span>−12%</span></div>
       <div class="a-card"><div class="a-chart"><svg viewBox="0 0 200 74" preserveAspectRatio="none">
         <path class="fill" d="M0,22 L30,26 L60,18 L90,30 L120,28 L150,44 L175,56 L200,60 L200,74 L0,74Z"/>
         <path class="l" d="M0,22 L30,26 L60,18 L90,30 L120,28 L150,44 L175,56 L200,60"/></svg></div>
         <div class="a-ln"><span>Current best price</span><span>EGP 14,480</span></div>
         <div class="a-ln"><span>Since last reading</span><span style="color:var(--a-green)">−12%</span></div></div>
       <div class="a-card" style="font-size:10.5px"><b style="display:block;margin-bottom:3px">Ask Sa3ar AI</b><span style="color:var(--a-mut)">“Is this a good price?” It compares every store, delivered to your governorate.</span></div>
-      <div class="a-tag">Sample history · a point is saved every time the best price changes.</div>`,
+      <div class="a-tag">Sample history · one point a day, the lowest of that day</div>`,
     scan: () => `
       <div style="display:flex;justify-content:space-between;align-items:center"><div class="a-title">Scan to search</div></div>
       <div class="a-sub">Photograph a product, Sa3ar AI finds it</div>
@@ -58,7 +58,14 @@
         <div class="a-check"><i></i>Recommended PSU: 650 W</div>
         <div class="a-check"><i></i>GPU (~240 mm) fits this case (up to ~330 mm)</div></div>
       <div class="a-card" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10.5px">Split across 3 stores</span><b style="font:700 11px var(--mono);color:var(--a-green)">saves 1,250</b></div>
-      <div class="a-tag">Sample build · syncs through Supabase when signed in</div>`
+      <div class="a-tag">Sample build · syncs through Supabase when signed in</div>`,
+    unlock: () => `
+      <div class="a-title">Welcome back</div>
+      <div class="a-sub">Your watchlist and builds are locked</div>
+      <div class="a-finger"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 18a14 14 0 0 1 24 0M10 27a14 14 0 0 1 2-6M38 22c.6 4 .4 8-.6 12M17 36c1.600-4 2-7 2-11a5 5 0 0 1 10 0c0 5-.8 9-2.400 13M24 25c0 6-1 11-3.200 15M14 32c.8-2.500 1-4.500 1-7a9 9 0 0 1 18 0c0 4-.3 7-1 10"/></svg></div>
+      <div class="a-card" style="text-align:center"><b style="font-size:12px">Unlock with fingerprint</b></div>
+      <div class="a-card" style="font-size:10.5px;color:var(--a-mut)">Your phone keeps the fingerprint. Sa3ar never sees it.</div>
+      <div class="a-tag">Locks again after 2 minutes away</div>`
   };
 
   function screenEl(order, { dark = false } = {}) {
