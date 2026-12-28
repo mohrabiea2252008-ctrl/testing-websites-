@@ -32,7 +32,7 @@
       <button class="tab" role="tab" data-view="vault" aria-selected="false">PDF Vault</button>
     </nav>
     <div class="bar-right">
-      <span class="status"><i></i>Status · 23 Dec 2026</span>
+      <span class="status"><i></i>Status · 28 Dec 2026</span>
       <button class="icon-btn" id="theme" aria-label="Switch light or dark theme" title="Theme (T)">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
@@ -120,12 +120,11 @@
 <section class="view" id="v-schedule" data-view="schedule" role="tabpanel" aria-label="Schedule and PERT">
   <div class="wrap">
     <div class="view-head"><div><span class="eyebrow">Deliverables 2 &amp; 5 · Gantt + PERT</span><h2 class="h-view">The plan, and what it cost us in days</h2></div>
-      <p>Grey is the PERT baseline. Green is what happened, from commit dates. Hatched is the forecast. <b style="color:var(--ink)">Click any bar</b> for its PERT maths, slippage and commits.</p></div>
+      <p>Grey is the PERT baseline. Green is what happened, from commit dates. <b style="color:var(--ink)">Click any bar</b> for its PERT maths, slippage and commits.</p></div>
     <div class="panel">
-      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">gantt · 28 Oct → 23 Dec</span>
+      <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">gantt · 28 Oct → 28 Dec</span>
         <div class="seg" id="g-filter"><button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="crit">Critical path</button></div>
-        <div class="seg" id="g-fc"><button aria-pressed="true" data-v="on">Forecast</button><button aria-pressed="false" data-v="off">Actual only</button></div>
-        <div class="legend"><span><i class="sw" style="background:var(--planned)"></i>Planned</span><span><i class="sw" style="background:var(--accent)"></i>Actual</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--accent) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--accent)"></i>Forecast</span><span><i class="sw" style="background:var(--critical);width:3px"></i>Critical</span></div>
+        <div class="legend"><span><i class="sw" style="background:var(--planned)"></i>Planned</span><span><i class="sw" style="background:var(--accent)"></i>Actual</span><span><i class="sw" style="background:var(--critical);width:3px"></i>Critical</span></div>
       </div>
       <div class="scrollx pan gantt-wrap"><div class="g-labels" id="g-labels" aria-hidden="true"></div><svg id="gantt" role="img" aria-label="Gantt chart, planned versus actual"></svg></div>
     </div>
@@ -191,7 +190,7 @@
 <section class="view" id="v-risks" data-view="risks" role="tabpanel" aria-label="Risks and SDLC">
   <div class="wrap">
     <div class="view-head"><div><span class="eyebrow">Deliverable 7 · Agile / Scrum</span><h2 class="h-view">Short increments, risks written down</h2></div>
-      <p>Store sites change without warning and the rubric added requirements mid-way, so we shipped increments that run on a phone. Six are done; the last one is the customer session and the rehearsal.</p></div>
+      <p>Store sites change without warning and the rubric added requirements mid-way, so we shipped increments that run on a phone. All seven are done. The last one was the customer session and the rehearsal.</p></div>
     <div class="track"><i></i></div>
     <div class="sprints stagger" id="sprints"></div>
     <div class="filters">
@@ -212,7 +211,7 @@
 <section class="view" id="v-vault" data-view="vault" role="tabpanel" aria-label="PDF vault">
   <div class="wrap">
     <div class="view-head"><div><span class="eyebrow">Download centre</span><h2 class="h-view">The ten documents</h2></div>
-      <p>The Phase 2 report, updated 22 Dec and split into its ten documents. Preview each one here or download it.</p></div>
+      <p>The Phase 2 report, updated 22 Dec and split into its ten documents, so they show the rehearsal as planned. Preview each one here or download it.</p></div>
     <div class="vault stagger" id="vault"></div>
   </div>
 </section>

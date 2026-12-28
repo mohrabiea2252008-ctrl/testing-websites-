@@ -227,13 +227,13 @@
   const SLIP_NOTE = {
     A: 'Idea scoring ran one day over.', B: 'Customer interviews depended on other people’s time; the brief was still presented on 11 Nov, as planned.', C: 'The MVP list was finalised together with the pitch deck.',
     D: 'Took 19 days against 7 at worst, because design kept going while the screens were built.', E: 'The biggest slip on the critical path. A third of the stores answered plain requests with bot checks, so we built retries, a hidden WebView and per-store caches.',
-    F: 'Started 10 days early, alongside E instead of after it. That fast-tracking (decision D4) is what held the rehearsal date.', G: 'Firebase came first, then Supabase replaced it for one free backend with row-level security (CR-1).',
+    F: 'Started 10 days early, alongside E instead of after it. That fast-tracking (decision D4) won back most of the time E lost. The rehearsal still moved, from 23 to 28 Dec.', G: 'Firebase came first, then Supabase replaced it for one free backend with row-level security (CR-1).',
     H: 'Final screens were split by owner on 2–3 Dec and reworked on 8 Dec.', I: 'Ran next to E and F during the whole-team integration week.', J: 'Finished 5 days early in the integration week of 2–8 Dec.',
     K: 'Gemini and Maps were done on 8 Dec. Google Sign-In waited for its OAuth client, published on 21 Dec.', L: 'Camera and GPS both landed on 8 Dec, 3 days early.', M: 'In-app alerts and the cloud watchlist are done. Push and WhatsApp alerts were deferred (CR-3).',
     N: 'Dark mode and Arabic were done on 8 Dec. Landscape got its own layout on 21 Dec, after tutor feedback.', O: 'Tests kept growing with the app, so this ran until the last build instead of five days.',
     P: 'A full audit on 20 Dec found more to fix. The list closed at 126 bugs, all fixed, 4 days after plan.', Q: 'Report, risk log and plan were updated all the way through, so this shows 39 days for 8 days of planned work.',
-    S: 'The session was planned for 19 Dec. Its result has not been written down, so we do not count it as passed.', R: 'Two timed runs and the Week 12 rehearsal, planned for 23 Dec.' };
-  const RANGE = [day('2026-10-26'), day('2026-12-27')];
+    S: 'The session was held on 20 Dec. The result was not written down, so we do not count it as a sign-off.', R: 'The Week 12 rehearsal was planned for 23 Dec and held on 28 Dec, 5 days late. Slip is counted from the end of the planned preparation, 22 Dec.' };
+  const RANGE = [day('2026-10-26'), day('2026-12-30')];
   const pct = iso => ((day(iso) - RANGE[0]) / (RANGE[1] - RANGE[0]) * 100).toFixed(2);
   const rail = (s, f, style) => s && f ? `<i style="left:${pct(s)}%;width:${Math.max(1, pct(f) - pct(s) + 1.6)}%;${style}"></i>` : '';
   function openActivity(id) {
@@ -241,12 +241,12 @@
     const fin = a.af || a.ff;
     const html = `
       <div style="display:flex;gap:6px;flex-wrap:wrap">${a.crit ? '<span class="pill crit">Critical path</span>' : `<span class="pill">Slack ${a.slack} d</span>`}
-        <span class="pill ${a.state.startsWith('done') ? 'ok' : a.state === 'not recorded' ? 'warn' : 'accent'}">${esc(a.state)}</span>
+        <span class="pill ${a.state.startsWith('done') ? 'ok' : a.state.includes('not ') ? 'warn' : 'accent'}">${esc(a.state)}</span>
         ${a.slip == null ? '' : a.slip > 0 ? `<span class="pill crit">+${a.slip} d late</span>` : `<span class="pill ok">${a.slip === 0 ? 'on plan' : -a.slip + ' d early'}</span>`}</div>
       <div class="d-sec"><h4>Planned vs actual</h4><div class="compare">
         <div class="row"><span>Planned</span><span class="rail">${rail(a.ps, a.pf, 'background:var(--planned)')}</span></div>
         <div class="row"><span>Actual</span><span class="rail">${rail(a.as_, a.af || (a.as_ ? D.status : null), 'background:var(--accent)')}${!a.af && a.ff ? rail(a.as_ ? D.status : a.fs, a.ff, 'background:repeating-linear-gradient(45deg,var(--accent) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--accent)') : ''}</span></div>
-        <div class="row"><span></span><span class="mono" style="display:flex;justify-content:space-between;font-size:11px"><span>26 Oct</span><span>26 Nov</span><span>27 Dec</span></span></div></div></div>
+        <div class="row"><span></span><span class="mono" style="display:flex;justify-content:space-between;font-size:11px"><span>26 Oct</span><span>27 Nov</span><span>30 Dec</span></span></div></div></div>
       <dl class="kv">
         <dt>Owner</dt><dd>${esc(a.owner.replace(/\b(MR|MH|OA|YN|AS)\b/g, k => M[k].name))}</dd>
         <dt>Planned</dt><dd>${fmt(a.ps)} → ${fmt(a.pf)} · ${a.E} d</dd>
@@ -281,7 +281,7 @@
       <div class="card c7" style="--i:1"><div class="label">Objectives</div><ol class="ol">
         <li>Rank offers from at least 10 Egyptian stores by final price: <span class="mono" style="font-size:12.5px">base + payment fee + delivery − cashback</span>. In the 22 Dec sync, 34 of 38 answered.</li>
         <li>Meet every Mobile Programming rubric item: Supabase, Google APIs, AI, camera, GPS, dark mode.</li>
-        <li>Present plan against actual in ten minutes at the Week 12 rehearsal (M6, 23 Dec).</li></ol></div>
+        <li>Present plan against actual in ten minutes at the Week 12 rehearsal (M6, planned 23 Dec, held 28 Dec).</li></ol></div>
       <div class="card c4" style="--i:2"><div class="label">Scope · in</div><p>Search across stores · final-price breakdown · payment choice · verified sellers · watchlist &amp; alerts · accounts · PC builder · AI assistant · camera scanner · GPS delivery · Arabic/English · light/dark</p>
         <div class="label" style="margin-top:16px">Scope · out</div><p>Buying inside the app · iOS release · server-side scraping · WhatsApp and push alerts (deferred, CR-3)</p></div>
       <div class="card c4" style="--i:3"><div class="label">Tech stack <span style="display:flex;gap:10px;font-size:11.5px"><span><i class="dot ok"></i> in app 1.2.4</span></span></div>
@@ -347,7 +347,7 @@
           if (!a.af && a.ff) bar(g, x(D.status) + PX, x(a.ff) + PX, y + 13, 10, 'url(#hatch)', { stroke: 'var(--accent)', 'stroke-width': 1, class: 'g-bar g-fc', style: 'animation-delay:.25s' });
         } else if (a.fs) bar(g, x(a.fs), x(a.ff) + PX, y + 13, 10, 'url(#hatch)', { stroke: 'var(--accent)', 'stroke-width': 1, class: 'g-bar g-fc', style: 'animation-delay:.25s' });
         const endx = Math.max(x(a.pf) + PX, x(a.af || a.ff || a.pf) + PX);
-        const fc = a.state === 'forecast', tx = !fc && endx > sx - 40 && endx < sx + 30 ? sx + 6 : endx + 6;
+        const fc = a.state === 'forecast', tx = !fc && endx > sx - 40 && endx < sx + 30 ? Math.max(sx, endx) + 6 : endx + 6;
         svgEl('text', { x: tx, y: y + 22, 'font-size': 10.5, 'font-weight': 600, class: 'mono', fill: a.slip == null || a.slip > 3 ? 'var(--critical)' : 'var(--ink-3)' }, g).textContent = a.slip == null ? 'no result' : fc ? 'forecast' : a.slip > 0 ? `+${a.slip}d` : `${a.slip}d`;
         const open = () => { $$('.g-row.sel', svg).forEach(n => n.classList.remove('sel')); g.classList.add('sel'); openActivity(a.id); };
         g.addEventListener('click', open); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
@@ -359,8 +359,8 @@
         dia(x(m.plan) + PX / 2, 'var(--planned)', 'none');
         if (m.act) dia(x(m.act) + PX / 2, m.fc ? 'var(--surface-1)' : 'var(--accent)', 'var(--accent)');
         const sl = m.act ? Math.round((day(m.act) - day(m.plan)) / 864e5) : null;
-        svgEl('text', { x: Math.max(x(m.plan), x(m.act || m.plan)) + PX + 10, y: y + 17, 'font-size': 10.5, class: 'mono', fill: sl == null || sl > 0 ? 'var(--critical)' : 'var(--ink-3)' }, g).textContent = sl == null ? 'not recorded' : sl > 0 ? `+${sl}d actual` : sl < 0 ? `${-sl}d early` : (m.fc ? 'forecast' : 'on plan');
-        bindTip(g, `<b>${m.id} · ${esc(m.name)}</b><br>Planned ${fmt(m.plan)} · ${m.act ? (m.fc ? 'forecast ' : 'actual ') + fmt(m.act) : 'result not recorded'}`);
+        svgEl('text', { x: Math.max(x(m.plan), x(m.act || m.plan)) + PX + 10, y: y + 17, 'font-size': 10.5, class: 'mono', fill: sl == null || sl > 0 ? 'var(--critical)' : 'var(--ink-3)' }, g).textContent = sl == null ? 'no written sign-off' : sl > 0 ? `+${sl}d actual` : sl < 0 ? `${-sl}d early` : (m.fc ? 'forecast' : 'on plan');
+        bindTip(g, `<b>${m.id} · ${esc(m.name)}</b><br>Planned ${fmt(m.plan)} · ${m.act ? (m.fc ? 'forecast ' : 'actual ') + fmt(m.act) : m.note}`);
       }
     });
     lab.innerHTML = lh;
@@ -378,7 +378,7 @@
     $$('#pert tr.click').forEach(r => { r.addEventListener('click', () => openActivity(r.dataset.act)); r.addEventListener('keydown', e => { if (e.key === 'Enter') openActivity(r.dataset.act); }); });
     $('#cp-math').innerHTML = `${D.crit.join(' → ')}<br>${D.crit.map(i => A[i].E).join(' + ')} = <b>${D.finish} days</b><br>variance <b>${D.cpvar}</b> · σ <b>${D.cpsd}</b> days`;
     $('#prob').innerHTML = [['22 Dec', 50], ['24 Dec', 70], ['26 Dec', 85], ['28 Dec', 94]].map(([d, p], i) => `<div><span>${d}</span><span class="bar-track"><i style="width:${p}%;animation-delay:${i * .1}s"></i></span><span class="mono" style="text-align:right">${p}%</span></div>`).join('');
-    $('#ms').innerHTML = D.ms.map(m => { const sl = m.act ? Math.round((day(m.act) - day(m.plan)) / 864e5) : null; return `<div><span class="id">${m.id}</span><span>${esc(m.name)}<br><span style="font-size:12px;color:var(--ink-3)">plan ${fmt(m.plan)} · ${m.act ? (m.fc ? 'forecast ' : 'actual ') + fmt(m.act) : 'result not recorded'}</span></span><span class="pill ${sl == null ? 'warn' : sl > 0 ? 'crit' : m.fc ? '' : 'ok'}">${sl == null ? 'to confirm' : sl > 0 ? '+' + sl + ' d' : sl < 0 ? -sl + ' d early' : m.fc ? 'forecast' : 'on plan'}</span></div>`; }).join('');
+    $('#ms').innerHTML = D.ms.map(m => { const sl = m.act ? Math.round((day(m.act) - day(m.plan)) / 864e5) : null; return `<div><span class="id">${m.id}</span><span>${esc(m.name)}<br><span style="font-size:12px;color:var(--ink-3)">plan ${fmt(m.plan)} · ${m.act ? (m.fc ? 'forecast ' : 'actual ') + fmt(m.act) : m.note}</span></span><span class="pill ${sl == null ? 'warn' : sl > 0 ? 'crit' : m.fc ? '' : 'ok'}">${sl == null ? 'not signed' : sl > 0 ? '+' + sl + ' d' : sl < 0 ? -sl + ' d early' : m.fc ? 'forecast' : 'on plan'}</span></div>`; }).join('');
     $('#crs').innerHTML = D.crs.map(c => `<div><span class="id">${c.id}</span><span>${esc(c.name)}</span></div>`).join('');
   }
 
@@ -679,7 +679,7 @@
     ['Do I need an account?', 'No. Tap <b>Browse as guest</b> and everything works. Sign in with Google to sync your watchlist; anything you saved as a guest is uploaded when you sign in.'],
     ['A store says “Could not reach this store”. What now?', 'Some stores block automated requests or time out. Sa3ar retries with back-off, falls back to a hidden browser, and keeps showing that store’s last prices for up to 72 hours. Open the <b>Sources</b> tab to see which stores are working. You only see <code>Offline - showing saved prices</code> when every store fails.'],
     ['Why did a product disappear from the list?', 'It went out of stock. Sa3ar reads stock flags from the store page and hides those listings, so they never appear as the best price. The Sources tab counts them under <code>Out of stock hidden</code>.'],
-    ['How accurate are the fees and delivery?', 'They are estimates per payment method and region, not quotes. Store prices already include VAT 14%. You can edit a store’s delivery fee and free-delivery threshold in Sources. Two checkout comparisons are part of the customer acceptance session; that result is not recorded yet.'],
+    ['How accurate are the fees and delivery?', 'They are estimates per payment method and region, not quotes. Store prices already include VAT 14%. You can edit a store’s delivery fee and free-delivery threshold in Sources. Two checkout comparisons are part of the customer acceptance session; it was held on 20 Dec, but the result was not written down.'],
     ['How do price alerts work?', 'Open a product and choose <b>Tell me when</b>: 10% cheaper, back in stock or when it arrives. Alerts show inside the app when prices refresh. Push notifications were deferred, so check the <b>Alerts</b> tab.'],
     ['Can I add a store that is missing?', 'Yes. In Sources, add the store’s website (e.g. <code>shop.example.com</code>). Shopify and WooCommerce stores are read through their fast JSON endpoints; other sites are parsed from the page.'],
     ['Is it on iPhone?', 'Not as a release. Sa3ar is built and tested as an Android app; an iOS release is outside the project scope.'],
@@ -740,7 +740,7 @@
     const rows = s.ev.map(h => { const c = COMMIT_MSG[h], o = OTHER[h] || ['', '']; return `<tr><td>${hashLink(h)}</td><td class="m" style="color:var(--ink-3)">${c ? c[2] : o[0]}</td><td>${c ? esc(c[3]) + ' <span class="ini">' + c[1] + '</span>' : o[1] + ' <span class="ini">MR</span>'}</td></tr>`; }).join('');
     openDrawer({ kicker: `${s.n} · ${s.d}`, title: s.g, html: `
       <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ${s.done ? 'ok' : s.active ? 'accent' : ''}">${s.done ? 'done' : s.active ? 'in progress' : 'planned'}</span><span class="pill">${s.stage}</span></div>
-      <dl class="kv"><dt>Dates</dt><dd>${s.d}</dd><dt>SDLC stages</dt><dd>${s.stage}</dd><dt>Goal</dt><dd>${esc(s.g)}</dd><dt>Status</dt><dd>${s.done ? 'Delivered' : 'Planned. The acceptance result and the rehearsal are not recorded here yet'}</dd></dl>
+      <dl class="kv"><dt>Dates</dt><dd>${s.d}</dd><dt>SDLC stages</dt><dd>${s.stage}</dd><dt>Goal</dt><dd>${esc(s.g)}</dd><dt>Status</dt><dd>${!s.done ? 'Planned' : s.ev.length ? 'Delivered' : 'Both held. The customer’s result was not written down, and the rehearsal ran 5 days after its planned date'}</dd></dl>
       <div class="d-sec"><h4>Evidence in Git</h4>${rows ? `<table class="table">${rows}</table>` : '<p class="note">No commits: this increment is the customer session and the rehearsal.</p>'}</div>
       <p class="note">Stage-by-stage evidence is in 07_SDLC.pdf in the PDF vault.</p>` });
   }

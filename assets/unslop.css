@@ -97,5 +97,5 @@ body::before,.space,.aura,.beam{display:none!important}
 .a-finger{display:grid;place-items:center;margin:22px auto 18px;width:96px;height:96px;border-radius:50%;border:1px solid var(--a-line,rgba(127,127,127,.25));color:var(--a-green)}
 .a-finger svg{width:54px;height:54px}
 .g-labels .gl.ms{gap:0}
-.track i{width:86%}
+.track i{width:100%}
 @media (max-width:700px){.tree .dir{flex-wrap:wrap}}

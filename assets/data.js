@@ -552,14 +552,14 @@ window.SA3AR = {
    "crit": true,
    "ps": "2026-12-19",
    "pf": "2026-12-20",
-   "as_": null,
-   "af": null,
+   "as_": "2026-12-20",
+   "af": "2026-12-20",
    "fs": null,
    "ff": null,
-   "state": "not recorded",
-   "ev": "Session planned for 19 Dec: five tasks and two checkout comparisons. No written result yet",
+   "state": "held, sign-off not written down",
+   "ev": "Session held with our customer on 20 Dec. The result and sign-off were not written down",
    "est": false,
-   "slip": null,
+   "slip": 0,
    "planH": 5,
    "actH": 0
   },
@@ -585,14 +585,14 @@ window.SA3AR = {
    "crit": true,
    "ps": "2026-12-21",
    "pf": "2026-12-22",
-   "as_": null,
-   "af": null,
-   "fs": "2026-12-23",
-   "ff": "2026-12-23",
-   "state": "forecast",
+   "as_": "2026-12-28",
+   "af": "2026-12-28",
+   "fs": null,
+   "ff": null,
+   "state": "done",
    "ev": "Ten-minute run sheet: document 09 in the PDF vault",
    "est": false,
-   "slip": 0,
+   "slip": 6,
    "planH": 5,
    "actH": 0
   }
@@ -649,14 +649,15 @@ window.SA3AR = {
    "name": "Customer acceptance sign-off",
    "plan": "2026-12-20",
    "act": null,
-   "fc": false
+   "fc": false,
+   "note": "session held 20 Dec, sign-off not written down"
   },
   {
    "id": "M6",
    "name": "Week 12 rehearsal",
    "plan": "2026-12-23",
-   "act": "2026-12-23",
-   "fc": true
+   "act": "2026-12-28",
+   "fc": false
   }
  ],
  "members": [
@@ -681,7 +682,7 @@ window.SA3AR = {
     "6ad9bbc"
    ],
    "built": "Live price engine, product matching, PC-builder rules, the data layer, and the Supabase schema with its AI Edge Function. On 23 Dec: 38 store sources, RAM and storage versions kept apart, honest deal checks (insight.dart), laptop and RAM checks in the PC builder, and an AI function that only answers the app.",
-   "next": "Record the acceptance result (S)"
+   "next": "Get the customer’s sign-off in writing (M5)"
   },
   {
    "key": "MH",
@@ -699,7 +700,7 @@ window.SA3AR = {
     "c35a740"
    ],
    "built": "App state, PC-build state, Arabic and English strings, the AI client and its tools, Supabase sign-in. On 23 Dec: product grouping in the background so the app no longer freezes, AI search filters, fingerprint and Face ID lock, password check, compare and saved builds.",
-   "next": "Risk log and AI in the rehearsal (R)"
+   "next": "Risk log and AI part of the talk"
   },
   {
    "key": "OA",
@@ -717,7 +718,7 @@ window.SA3AR = {
     "b2c93e6"
    ],
    "built": "All the app screens: search, PC builder, deals, alerts, login, AI chat, camera scanner. On 23 Dec: new compare, unlock and phone sign-in screens, the best cart split, saved builds, and every screen reworked for landscape.",
-   "next": "Live demo in the rehearsal (R)"
+   "next": "Live demo part of the talk"
   },
   {
    "key": "YN",
@@ -1209,7 +1210,7 @@ window.SA3AR = {
    ],
    "status": "open",
    "happened": false,
-   "handled": "Check each fee against real checkout pages and agree the allowed difference with the customer. The two checkout comparisons belong to the acceptance session; their result is still to be recorded."
+   "handled": "Check each fee against real checkout pages and agree the allowed difference with the customer. The two checkout comparisons belong to the acceptance session; it was held on 20 Dec, but their result was not written down."
   },
   {
    "id": "R4",
@@ -1471,7 +1472,7 @@ window.SA3AR = {
    "inf": 3,
    "int": 3,
    "strat": "Manage closely",
-   "how": "Weekly WhatsApp check-in with a build to try; 45-minute acceptance session planned for 19 Dec. No written result yet."
+   "how": "Weekly WhatsApp check-in with a build to try; acceptance session held on 20 Dec. The result was not written down."
   },
   {
    "id": "S2",
@@ -1622,12 +1623,12 @@ window.SA3AR = {
   },
   {
    "n": "Increment 6",
-   "d": "22 – 23 Dec",
-   "t": "Rehearse",
-   "g": "Acceptance record, two timed runs, Week 12 rehearsal",
+   "d": "20 – 28 Dec",
+   "t": "Show it",
+   "g": "Customer session on 20 Dec, Week 12 rehearsal on 28 Dec",
    "stage": "Acceptance · Review",
    "ev": [],
-   "done": false
+   "done": true
   }
  ],
  "pdfs": [
@@ -1828,7 +1829,7 @@ window.SA3AR = {
   "e18f40e": "e18f40e844c51c36b5105b7f642fe2772e564ebf",
   "fcb518b": "fcb518bd2c9ac6dc1b14c6080a78c8fc9fa7a1b7"
  },
- "status": "2026-12-23",
+ "status": "2026-12-28",
  "finish": 56,
  "crit": [
   "A",
